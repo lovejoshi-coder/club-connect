@@ -1,0 +1,1898 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ club.name }}</title>
+
+<style>
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* Page styling */
+
+body {
+    font-family: Helvetica, Arial, sans-serif;
+    background-color: #FFFFFF;
+    color: #232D4B;
+}
+
+/* Navbar */
+
+nav {
+    background-color: #232D4B;
+    padding: 0 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+nav .logo {
+    color: #FFFFFF;
+    font-size: 1.4rem;
+    font-weight: bold;
+}
+
+nav ul {
+    list-style: none;
+    display: flex;
+    gap: 32px;
+}
+
+nav ul li a {
+    color: #FFFFFF;
+    text-decoration: none;
+    font-size: 1rem;
+    padding: 20px 0;
+    display: block;
+    border-bottom: 3px solid transparent;
+}
+
+nav ul li a:hover {
+    border-bottom: 3px solid #E57200;
+}
+
+.nav-icon { position: relative; padding: 11px 0px;}
+.icon-btn { background: none; border: none; cursor: pointer; color: #FFFFFF; padding: 4px; display: flex; align-items: center; }
+.icon-btn svg { width: 28px; height: 28px; }
+.dropdown { display: none; position: absolute; right: 0; top: calc(100% + 8px); background: #FFFFFF; border: 1.5px solid #232D4B; border-radius: 6px; min-width: 130px; z-index: 100; overflow: hidden; }
+.dropdown a, .dropdown button { display: block; width: 100%; text-align: left; padding: 10px 16px; font-size: 0.95rem; color: #232D4B; text-decoration: none; background: none; border: none; cursor: pointer; font-family: inherit; }
+.dropdown a:hover, .dropdown button:hover { background-color: #f0f0f0; }
+.nav-icon.open .dropdown { display: block; }
+
+/* Club container */
+
+.club-container {
+    padding: 0;
+}
+
+/* Club card */
+
+.club-card {
+    width: 100%;
+    background-color: transparent;
+}
+
+.club-content {
+    padding: 30px 40px;
+}
+
+/* Club image */
+
+.club-image {
+    width: 100%;
+    height: 320px;
+    background-color: #ddd;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #666;
+    font-size: 1rem;
+}
+
+/* Title */
+
+.club-title {
+    font-size: 2rem;
+    margin-bottom: 16px;
+}
+
+/* Description */
+
+.club-description {
+    font-size: 1rem;
+    line-height: 1.6;
+    color: #444;
+    margin-bottom: 28px;
+}
+
+/* Buttons */
+
+.button-row {
+    display: flex;
+    gap: 12px;
+}
+
+.club-btn {
+    background-color: #E57200;
+    color: #FFFFFF;
+    text-decoration: none;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 0.95rem;
+    display: inline-block;
+    line-height: 1.4;
+}
+
+.club-btn:hover {
+    background-color: #c86100;
+}
+
+.secondary-btn {
+    background-color: #232D4B;
+}
+
+.secondary-btn:hover {
+    background-color: #1a2238;
+}
+
+.tab-bar {
+    display: flex;
+    gap: 0;
+    margin-bottom: 24px;
+    border-bottom: 2px solid #e0e0e0;
+    justify-content: center;
+}
+
+.highlight-card.drag-over {
+    outline: 2px dashed #E57200;
+    outline-offset: 2px;
+}
+
+.tab-btn {
+    background: none;
+    border: none;
+    padding: 12px 24px;
+    font-size: 1rem;
+    font-family: inherit;
+    font-weight: bold;
+    color: #888;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -2px;
+}
+
+.tab-btn:hover { color: #232D4B; }
+
+.tab-btn.active {
+    color: #232D4B;
+    border-bottom: 3px solid #E57200;
+}
+
+.event-card {
+    padding: 16px;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    margin-bottom: 12px;
+}
+
+.event-title {
+    font-weight: bold;
+    font-size: 1rem;
+    color: #232D4B;
+    margin-bottom: 6px;
+}
+
+.event-meta {
+    font-size: 0.85rem;
+    color: #888;
+    margin-bottom: 6px;
+}
+
+.event-desc {
+    font-size: 0.9rem;
+    color: #444;
+}
+
+.search-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    padding: 8px 14px;
+    margin-bottom: 20px;
+    max-width: 400px;
+}
+
+.search-bar svg { flex-shrink: 0; color: #888; }
+
+.search-bar input {
+    border: none;
+    outline: none;
+    font-size: 0.95rem;
+    font-family: inherit;
+    width: 100%;
+    color: #232D4B;
+}
+
+.thread-card {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+    padding: 16px;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    margin-bottom: 12px;
+    transition: background-color 0.15s;
+}
+
+.thread-card:hover {
+    background-color: #f7f7f7;
+}
+
+.thread-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+}
+
+.thread-title {
+    font-weight: bold;
+    font-size: 1rem;
+    color: #232D4B;
+}
+
+.thread-meta {
+    font-size: 0.85rem;
+    color: #888;
+}
+
+.modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 500;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal-overlay.open { display: flex; }
+
+.modal {
+    background: #fff;
+    border-radius: 12px;
+    padding: 32px;
+    width: 100%;
+    max-width: 480px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+}
+
+.modal h2 { font-size: 1.4rem; margin-bottom: 20px; color: #232D4B; }
+
+.modal label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 6px;
+    margin-top: 14px;
+    font-size: 0.95rem;
+}
+
+.modal input, .modal textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 0.95rem;
+}
+
+.modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 24px;
+}
+
+.cancel-btn {
+    -webkit-appearance: none;
+    appearance: none;
+    background: #f0f0f0;
+    color: #232D4B;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: bold;
+}
+
+.cancel-btn:hover { background: #e0e0e0; }
+
+.login-warning {
+    margin-top: 12px;
+    padding: 8px 12px;
+    font-size: 14px;
+    color: #8a6d3b;
+    background-color: #fff8e5;
+    border: 1px solid #f0d98c;
+    border-radius: 6px;
+    text-align: center;
+    max-width: 420px;
+}
+
+.announcement-card {
+    padding: 18px;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    margin-bottom: 14px;
+    border-left: 4px solid #E57200;
+}
+
+.announcement-title {
+    font-weight: bold;
+    font-size: 1rem;
+    color: #232D4B;
+    margin-bottom: 6px;
+}
+
+.announcement-content {
+    font-size: 0.95rem;
+    color: #444;
+    line-height: 1.6;
+    margin-bottom: 10px;
+    white-space: pre-wrap;
+}
+
+.announcement-meta {
+    font-size: 0.8rem;
+    color: #888;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.visibility-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 0.75rem;
+    font-weight: bold;
+}
+
+.visibility-badge.members {
+    background-color: #e8eaf6;
+    color: #3949ab;
+}
+
+.visibility-badge.everyone {
+    background-color: #e8f5e9;
+    color: #2e7d32;
+}
+
+.modal select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 0.95rem;
+}
+
+.radio-group {
+    display: flex;
+    gap: 20px;
+    margin-top: 6px;
+}
+
+.radio-group label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: normal;
+    margin-top: 0;
+    cursor: pointer;
+}
+
+/* Announcement chat section */
+
+.ann-chat-section {
+    margin-top: 28px;
+    margin-bottom: 0;
+}
+
+.ann-chat-label {
+    font-size: 0.78rem;
+    font-weight: bold;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #888;
+    margin-bottom: 10px;
+}
+
+.chat-bubble-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    margin-bottom: 14px;
+}
+
+.chat-bubble {
+    background-color: #232D4B;
+    color: #fff;
+    border-radius: 18px 18px 18px 4px;
+    padding: 14px 18px;
+    max-width: 75%;
+    word-break: break-word;
+}
+
+.chat-bubble-title {
+    font-weight: bold;
+    font-size: 0.95rem;
+    margin-bottom: 5px;
+}
+
+.chat-bubble-body {
+    font-size: 0.9rem;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    opacity: 0.92;
+}
+
+.chat-bubble-meta {
+    font-size: 0.75rem;
+    color: #aaa;
+    margin-top: 5px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.chat-empty {
+    font-size: 0.9rem;
+    color: #aaa;
+    font-style: italic;
+    margin-bottom: 14px;
+}
+
+.compose-box {
+    border: 1.5px solid #e0e0e0;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #fafafa;
+}
+
+.compose-title-row {
+    padding: 10px 14px 0 14px;
+}
+
+.compose-title-input {
+    width: 100%;
+    border: none;
+    background: transparent;
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: bold;
+    color: #232D4B;
+    outline: none;
+}
+
+.compose-title-input::placeholder { font-weight: normal; color: #aaa; }
+
+.compose-textarea-row {
+    display: flex;
+    align-items: flex-end;
+    padding: 6px 8px 8px 14px;
+    gap: 8px;
+}
+
+.compose-textarea {
+    flex: 1;
+    border: none;
+    background: transparent;
+    font-family: inherit;
+    font-size: 0.9rem;
+    color: #232D4B;
+    outline: none;
+    resize: none;
+    line-height: 1.5;
+    max-height: 120px;
+    min-height: 36px;
+}
+
+.compose-textarea::placeholder { color: #aaa; }
+
+.compose-send-btn {
+    background-color: #E57200;
+    border: none;
+    border-radius: 50%;
+    width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    color: #fff;
+    transition: background-color 0.15s;
+}
+
+.compose-send-btn:hover { background-color: #c86100; }
+
+.compose-visibility-row {
+    border-top: 1px solid #e8e8e8;
+    padding: 6px 14px;
+    display: flex;
+    gap: 18px;
+}
+
+.compose-visibility-row label {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.78rem;
+    color: #666;
+    cursor: pointer;
+    font-weight: normal;
+}
+
+.ann-item {
+    display: flex;
+    gap: 12px;
+    padding: 14px 0;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.ann-item:last-child { border-bottom: none; }
+
+.ann-avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.ann-body { flex: 1; min-width: 0; }
+
+.ann-header {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 4px;
+    flex-wrap: wrap;
+}
+
+.ann-author {
+    font-weight: bold;
+    font-size: 0.9rem;
+    color: #232D4B;
+}
+
+.ann-audience {
+    font-size: 0.85rem;
+    color: #888;
+}
+
+.ann-date {
+    font-size: 0.8rem;
+    color: #aaa;
+    margin-left: auto;
+}
+
+.ann-text {
+    font-size: 0.9rem;
+    color: #444;
+    line-height: 1.55;
+    white-space: pre-wrap;
+}
+
+.action-section {
+    margin-bottom: 24px;
+}
+
+.action-section-label {
+    font-size: 0.72rem;
+    font-weight: bold;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: #888;
+    margin-bottom: 8px;
+}
+
+/*Location Dropdown*/
+.location-wrapper {
+    position: relative;
+}
+
+.location-dropdown {
+    display: none;
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    background: #fff;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    max-height: 180px;
+    overflow-y: auto;
+    z-index: 9999;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+}
+
+.location-dropdown.open {
+    display: block;
+}
+
+.location-option {
+    padding: 9px 12px;
+    font-size: 0.9rem;
+    color: #232D4B;
+    cursor: pointer;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.location-option:hover {
+    background: #f4f5f7;
+}
+
+</style>
+</head>
+
+<body>
+
+{% include 'main/navbar.html' %}
+
+
+<div class="club-container">
+
+    <div class="club-card">
+
+        {% load static %}
+        <div class="club-image" style="position:relative;">
+            {% if club.image %}
+            <img src="{{ club.image.url }}" alt="{{ club.name }}" style="width:100%;height:100%;object-fit:cover;">
+            {% else %}
+            <img src="{% static 'defaultclubimage.jpg' %}" alt="{{ club.name }}" style="width:100%;height:100%;object-fit:cover;">
+            {% endif %}
+            <!-- Club profile picture -->
+            <img src="{% if club.profile_picture %}{{ club.profile_picture.url }}{% else %}{% static 'defaultclubpfp.png' %}{% endif %}" alt="{{ club.name }} logo"
+                 style="position:absolute;top:50%;left:36px;transform:translateY(-50%);width:260px;height:260px;border-radius:50%;border:5px solid #fff;object-fit:cover;box-shadow:0 8px 32px rgba(0,0,0,0.35);">
+            {% if is_exec %}
+            <button onclick="document.getElementById('uploadImageModal').classList.add('open')"
+                style="position:absolute;bottom:12px;right:12px;background:rgba(0,0,0,0.55);border:none;border-radius:999px;padding:8px 14px;display:flex;align-items:center;gap:6px;cursor:pointer;color:#fff;font-family:inherit;font-size:0.82rem;font-weight:600;">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width:16px;height:16px;flex-shrink:0;">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0 1 15.75 21H5.25A2.25 2.25 0 0 1 3 18.75V8.25A2.25 2.25 0 0 1 5.25 6H10" />
+                </svg>
+                Manage Media
+            </button>
+            {% endif %}
+        </div>
+
+        <div class="club-content">
+
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+            <h1 class="club-title" style="margin-bottom:0;">{{ club.name }}</h1>
+            {% if user_role %}
+            <span style="font-size:0.78rem;font-weight:bold;background:#232D4B;color:#fff;padding:4px 12px;border-radius:999px;">Role: {{ user_role }}</span>
+            {% endif %}
+        </div>
+
+        <p class="club-description">
+            {{ club.description }}
+        </p>
+
+        {% load static %}
+        <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:18px;">
+            <div style="font-size:0.9rem;color:#444;display:flex;align-items:center;flex-wrap:wrap;gap:6px;">
+                <span style="font-weight:600;color:#232D4B;">Tags:</span>
+                {% if club.tags %}
+                    {% for tag in club.tags_list %}
+                    <span style="font-size:0.82rem;background:#f0f0f0;color:#232D4B;border-radius:999px;padding:2px 10px;">{{ tag }}</span>
+                    {% endfor %}
+                {% else %}
+                    <span style="color:#aaa;font-size:0.85rem;">None</span>
+                {% endif %}
+            </div>
+            <div style="font-size:0.9rem;color:#444;display:flex;align-items:center;flex-wrap:wrap;gap:8px;">
+                <span style="font-weight:600;color:#232D4B;">Socials:</span>
+                {% if club.socials %}
+                    {% for social in club.socials %}
+                    <a href="{{ social.url }}" target="_blank" style="display:inline-flex;align-items:center;gap:5px;background:#f0f0f0;border-radius:999px;padding:3px 10px;text-decoration:none;color:#232D4B;font-size:0.82rem;">
+                        {% if social.platform == 'discord' %}<img src="{% static 'discord_logo.png' %}" style="width:14px;height:14px;object-fit:contain;">
+                        {% elif social.platform == 'instagram' %}<img src="{% static 'instagram_logo.png' %}" style="width:14px;height:14px;object-fit:contain;">
+                        {% elif social.platform == 'groupme' %}<img src="{% static 'groupme_logo.png' %}" style="width:14px;height:14px;object-fit:contain;">
+                        {% elif social.platform == 'whatsapp' %}<img src="{% static 'whatsapp_logo.svg' %}" style="width:14px;height:14px;object-fit:contain;">
+                        {% elif social.platform == 'website' %}<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width:14px;height:14px;"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 0 0 8.716-6.747M12 21a9.004 9.004 0 0 1-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 0 1 7.843 4.582M12 3a8.997 8.997 0 0 0-7.843 4.582m15.686 0A11.953 11.953 0 0 1 12 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0 1 21 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0 1 12 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.015 9.015 0 0 1 3 12c0-1.605.42-3.113 1.157-4.418" /></svg>{% endif %}
+                        {{ social.platform|capfirst }}
+                    </a>
+                    {% endfor %}
+                {% else %}
+                    <span style="color:#aaa;font-size:0.85rem;">None</span>
+                {% endif %}
+            </div>
+        </div>
+
+        {% for message in messages %}
+        <p style="margin-bottom:16px;padding:10px 14px;border-radius:6px;font-weight:bold;
+                  background-color:{% if message.tags == 'error' %}#fdecea{% else %}#e8f5e9{% endif %};
+                  color:{% if message.tags == 'error' %}#b00020{% else %}#2e7d32{% endif %};">
+            {{ message }}
+        </p>
+        {% endfor %}
+
+        {% if is_exec %}
+        <div class="action-section">
+            <div class="action-section-label">Exec EZ-Access</div>
+            <div class="button-row">
+                <button type="button" class="club-btn" onclick="document.getElementById('createEventModal').classList.add('open')">
+                    Create Event
+                </button>
+                <button type="button" class="club-btn secondary-btn" onclick="openNewAnnouncement()">
+                    New Announcement
+                </button>
+                <button type="button" class="club-btn secondary-btn" onclick="document.getElementById('editClubInfoModal').classList.add('open')">
+                    Edit Club Info
+                </button>
+                <a href="{% url 'executive_club_page' club.slug %}" class="club-btn secondary-btn" style="text-decoration:none;">
+                    View Dashboard
+                </a>
+                {% if user.is_authenticated %}
+                <button type="button" class="club-btn secondary-btn" onclick="document.getElementById('leaveClubModal').classList.add('open')" style="background:#c0392b;color:#fff;border-color:#c0392b;">
+                    Leave Club
+                </button>
+                <button type="button" class="club-btn secondary-btn save-club-detail-btn {% if is_saved %}saved{% endif %}"
+                        onclick="toggleSaveDetail(this, '{{ club.slug }}')"
+                        title="{% if is_saved %}Unsave club{% else %}Save club{% endif %}">
+                    <svg class="icon-save" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width:16px;height:16px;display:inline;vertical-align:middle;margin-right:6px;margin-top:-2px;"><path stroke-linecap="round" stroke-linejoin="round" d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0 1 11.186 0Z" /></svg>
+                    <svg class="icon-unsave" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width:16px;height:16px;display:none;vertical-align:middle;margin-right:6px;margin-top:-2px;"><path stroke-linecap="round" stroke-linejoin="round" d="m3 3 1.664 1.664M21 21l-1.5-1.5m-5.485-1.242L12 17.25 4.5 21V8.742m.164-4.078a2.15 2.15 0 0 1 1.743-1.342 48.507 48.507 0 0 1 11.186 0c1.1.128 1.907 1.077 1.907 2.185V19.5M4.664 4.664 19.5 19.5" /></svg>
+                    <span class="save-label">{% if is_saved %}Saved{% else %}Save{% endif %}</span>
+                </button>
+                {% endif %}
+            </div>
+        </div>
+        {% else %}
+        <div class="action-section">
+            <div class="action-section-label">Actions</div>
+            <!-- How to Join -->
+            {% if not is_member %}
+            <div style="width:100%;background:#f9f9f9;border:1px solid #e0e0e0;border-radius:10px;padding:16px 20px;margin-bottom:12px;">
+                <div style="font-size:0.72rem;font-weight:bold;letter-spacing:0.09em;text-transform:uppercase;color:#888;margin-bottom:12px;">How to Join</div>
+                <div style="display:flex;flex-direction:column;gap:10px;">
+                    <div style="display:flex;align-items:flex-start;gap:10px;">
+                        <div style="width:22px;height:22px;border-radius:50%;background:#E57200;color:#fff;font-size:11px;font-weight:bold;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;">1</div>
+                        <div>
+                            <div style="font-size:13px;font-weight:bold;color:#232D4B;">{% if not user.is_authenticated %}Sign in to HoosLinked{% elif club_settings.require_approval %}Request to Join{% else %}Click "Become Member"{% endif %}</div>
+                            <div style="font-size:12px;color:#888;margin-top:2px;">{% if not user.is_authenticated %}Sign in to join clubs and access all the features.{% elif club_settings.require_approval %}Submit a membership request to the executive team.{% else %}Tap the button below to automatically join the club.{% endif %}</div>
+                        </div>
+                    </div>
+                    {% if not user.is_authenticated %}
+                    <div style="display:flex;align-items:flex-start;gap:10px;">
+                        <div style="width:22px;height:22px;border-radius:50%;background:#E57200;color:#fff;font-size:11px;font-weight:bold;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;">2</div>
+                        <div>
+                            <div style="font-size:13px;font-weight:bold;color:#232D4B;">{% if club_settings.require_approval %}Request to Join{% else %}Become a Member{% endif %}</div>
+                            <div style="font-size:12px;color:#888;margin-top:2px;">{% if club_settings.require_approval %}Submit a request — an executive will review and approve it.{% else %}Tap the button below to automatically join the club.{% endif %}</div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    {% if user.is_authenticated and club_settings.require_approval %}
+                    <div style="display:flex;align-items:flex-start;gap:10px;">
+                        <div style="width:22px;height:22px;border-radius:50%;background:#E57200;color:#fff;font-size:11px;font-weight:bold;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;">2</div>
+                        <div>
+                            <div style="font-size:13px;font-weight:bold;color:#232D4B;">Wait for approval</div>
+                            <div style="font-size:12px;color:#888;margin-top:2px;">An executive will review and accept or reject your request.</div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    <div style="display:flex;align-items:flex-start;gap:10px;">
+                        <div style="width:22px;height:22px;border-radius:50%;background:#E57200;color:#fff;font-size:11px;font-weight:bold;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;">
+                            {% if not user.is_authenticated %}3{% elif club_settings.require_approval %}3{% else %}2{% endif %}
+                        </div>
+                        <div>
+                            <div style="font-size:13px;font-weight:bold;color:#232D4B;">Start participating</div>
+                            <div style="font-size:12px;color:#888;margin-top:2px;">Access announcements, discussions, events, and message members.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+            <div class="button-row" style="flex-wrap:wrap;margin-top:12px;align-items:center;">
+                {% if user.is_authenticated %}
+                    {% if not is_member %}
+                        {% if pending_request %}
+                        <div style="width:100%;background:#fff8f0;border:1px solid #fcd9b0;border-radius:8px;padding:10px 14px;margin-bottom:12px;display:flex;align-items:center;gap:8px;">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#E57200" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4m0 4h.01"/></svg>
+                            <span style="font-size:13px;color:#854F0B;font-weight:bold;">Your request is pending approval by the executive team.</span>
+                        </div>
+                        {% else %}
+                        <form method="post" action="{% url 'join_club' club.slug %}">
+                            {% csrf_token %}
+                            <button type="submit" class="club-btn">{% if club_settings.require_approval %}Request to Join{% else %}Become Member{% endif %}</button>
+                        </form>
+                        {% endif %}
+                    {% endif %}
+                    <form method="post" action="{% url 'verify_exec' club.slug %}" style="display:flex;gap:8px;align-items:center;">
+                        {% csrf_token %}
+                        <input type="text" name="executive_code" placeholder="Executive code" maxlength="8"
+                               style="padding:10px;border:1px solid #ccc;border-radius:6px;font-size:1rem;width:160px;">
+                        <button type="submit" class="club-btn secondary-btn">Verify Exec</button>
+                    </form>
+                    {% if is_member %}
+                    <button type="button" class="club-btn secondary-btn" onclick="document.getElementById('leaveClubModal').classList.add('open')" style="background:#c0392b;color:#fff;border-color:#c0392b;">
+                        Leave Club
+                    </button>
+                    {% endif %}
+                    <button type="button" class="club-btn secondary-btn save-club-detail-btn {% if is_saved %}saved{% endif %}"
+                            onclick="toggleSaveDetail(this, '{{ club.slug }}')"
+                            title="{% if is_saved %}Unsave club{% else %}Save club{% endif %}">
+                        <svg class="icon-save" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width:16px;height:16px;display:inline;vertical-align:middle;margin-right:6px;margin-top:-2px;"><path stroke-linecap="round" stroke-linejoin="round" d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0 1 11.186 0Z" /></svg>
+                        <svg class="icon-unsave" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width:16px;height:16px;display:none;vertical-align:middle;margin-right:6px;margin-top:-2px;"><path stroke-linecap="round" stroke-linejoin="round" d="m3 3 1.664 1.664M21 21l-1.5-1.5m-5.485-1.242L12 17.25 4.5 21V8.742m.164-4.078a2.15 2.15 0 0 1 1.743-1.342 48.507 48.507 0 0 1 11.186 0c1.1.128 1.907 1.077 1.907 2.185V19.5M4.664 4.664 19.5 19.5" /></svg>
+                        <span class="save-label">{% if is_saved %}Saved{% else %}Save{% endif %}</span>
+                    </button>
+                {% else %}
+                    <a href="{% url 'login' %}" class="club-btn">Sign In to Join</a>
+                    <p class="login-warning">You must be signed in to join organizations or verify executive membership.</p>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+
+
+        {% if announcements or is_exec %}
+        <div class="ann-chat-section">
+            <div class="ann-chat-label">Latest Announcement</div>
+
+            {% if latest_announcement %}
+            <div class="ann-item">
+                {% load static %}
+                <img class="ann-avatar"
+                     src="{% if latest_announcement.author.profile_picture %}{{ latest_announcement.author.profile_picture.url }}{% else %}{% static 'defaultpfp.jpg' %}{% endif %}"
+                     alt="{{ latest_announcement.author.first_name }}">
+                <div class="ann-body">
+                    <div class="ann-header">
+                        <span class="ann-author">{{ latest_announcement.author.first_name }} {{ latest_announcement.author.last_name }}</span>
+                        <span class="ann-audience">to {% if latest_announcement.visibility == 'members' %}Club{% else %}Everyone{% endif %}</span>
+                        {% if latest_announcement.type == 'poll' %}<span style="font-size:0.75rem;background:#E57200;color:#fff;border-radius:99px;padding:2px 8px;font-weight:bold;">Poll</span>{% else %}<span style="font-size:0.75rem;background:#232D4B;color:#fff;border-radius:99px;padding:2px 8px;font-weight:bold;">Announcement</span>{% endif %}
+                        {% if is_exec %}<button type="button" onclick="openDeleteAnn({{ latest_announcement.id }}, '{{ club.slug }}')" style="-webkit-appearance:none;appearance:none;background:none;border:none;padding:0;cursor:pointer;color:#e53935;display:inline-flex;align-items:center;" title="Delete"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width:16px;height:16px;"><path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" /></svg></button>{% endif %}
+                        <span class="ann-date">{{ latest_announcement.created_at|date:"M d, Y" }}</span>
+                    </div>
+                    <div class="ann-text">{{ latest_announcement.content }}</div>
+
+                    {% if latest_announcement.type == 'poll' %}
+                    <div class="poll-block" id="poll-latest-{{ latest_announcement.id }}" style="margin-top:12px;">
+                        {% if latest_announcement.user_vote %}
+                        <!-- Results view -->
+                        <div class="poll-results" id="poll-results-latest-{{ latest_announcement.id }}">
+                            {% for opt in latest_announcement.poll_data_options %}
+                            <div style="margin-bottom:8px;">
+                                <div style="display:flex;justify-content:space-between;font-size:0.85rem;margin-bottom:3px;">
+                                    <span {% if latest_announcement.user_vote == opt.id %}style="font-weight:bold;color:#232D4B;"{% endif %}>{{ opt.text }}{% if latest_announcement.user_vote == opt.id %} <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width:14px;height:14px;display:inline;vertical-align:middle;color:#232D4B;"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" /></svg>{% endif %}</span>
+                                    <span style="color:#888;">{{ opt.vote_count }} ({{ opt.pct }}%)</span>
+                                </div>
+                                <div style="background:#f0f0f0;border-radius:99px;height:8px;overflow:hidden;">
+                                    <div style="background:#232D4B;height:100%;width:{{ opt.pct }}%;border-radius:99px;transition:width 0.4s;"></div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                            {% if latest_announcement.allow_other %}
+                            <div style="margin-bottom:8px;">
+                                <div style="display:flex;justify-content:space-between;font-size:0.85rem;margin-bottom:3px;">
+                                    <span {% if latest_announcement.user_vote == 'other' %}style="font-weight:bold;color:#232D4B;"{% endif %}>Other{% if latest_announcement.user_vote == 'other' %}: {{ latest_announcement.user_other_text }} <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width:14px;height:14px;display:inline;vertical-align:middle;color:#232D4B;"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" /></svg>{% endif %}</span>
+                                    <span style="color:#888;">{{ latest_announcement.other_votes }} ({{ latest_announcement.other_pct }}%)</span>
+                                </div>
+                                <div style="background:#f0f0f0;border-radius:99px;height:8px;overflow:hidden;">
+                                    <div style="background:#232D4B;height:100%;width:{{ latest_announcement.other_pct }}%;border-radius:99px;"></div>
+                                </div>
+                            </div>
+                            {% endif %}
+                            <div style="font-size:0.78rem;color:#aaa;margin-top:6px;display:flex;align-items:center;gap:10px;">
+                                <span>{{ latest_announcement.total_votes }} vote{{ latest_announcement.total_votes|pluralize }}</span>
+                                {% if user.is_authenticated %}<button type="button" onclick="undoVote({{ latest_announcement.id }}, '{{ club.slug }}', 'latest')" style="background:none;border:none;padding:0;font-size:0.78rem;color:#232D4B;cursor:pointer;font-family:inherit;text-decoration:underline;">Undo vote</button>{% endif %}
+                            </div>
+                        </div>
+                        {% else %}
+                        <!-- Voting view -->
+                        <div class="poll-vote-form" id="poll-vote-latest-{{ latest_announcement.id }}" data-ann="{{ latest_announcement.id }}" data-slug="{{ club.slug }}">
+                            {% for opt in latest_announcement.poll_data_options %}
+                            <label style="display:flex;align-items:center;gap:8px;font-size:0.88rem;margin-bottom:8px;cursor:pointer;">
+                                <input type="radio" name="poll-latest-{{ latest_announcement.id }}" value="{{ opt.id }}" onchange="onPollChange({{ latest_announcement.id }}, 'latest')"> {{ opt.text }}
+                            </label>
+                            {% endfor %}
+                            {% if latest_announcement.allow_other %}
+                            <label style="display:flex;align-items:center;gap:8px;font-size:0.88rem;margin-bottom:6px;cursor:pointer;">
+                                <input type="radio" name="poll-latest-{{ latest_announcement.id }}" value="other" onchange="onPollChange({{ latest_announcement.id }}, 'latest')"> Other
+                            </label>
+                            <input type="text" id="poll-other-latest-{{ latest_announcement.id }}" placeholder="Your answer..." style="display:none;width:100%;padding:7px 10px;border:1px solid #ddd;border-radius:6px;font-size:0.85rem;font-family:inherit;margin-bottom:6px;">
+                            {% endif %}
+                            {% if user.is_authenticated %}
+                            <button type="button" id="poll-vote-btn-latest-{{ latest_announcement.id }}" onclick="submitVote({{ latest_announcement.id }}, '{{ club.slug }}', 'latest')"
+                                style="margin-top:4px;background:#232D4B;color:#fff;border:none;border-radius:6px;padding:7px 18px;font-size:0.85rem;font-weight:bold;cursor:pointer;font-family:inherit;opacity:0.4;pointer-events:none;">Vote</button>
+                            {% else %}
+                            <p style="font-size:0.82rem;color:#888;margin-top:4px;">Log in to vote.</p>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% else %}
+            <p class="chat-empty">No announcements yet.</p>
+            {% endif %}
+
+        </div>
+        {% endif %}
+
+        <hr style="border:none;border-top:1px solid #e0e0e0;margin:32px 0;">
+
+        <!-- Tab buttons -->
+        <div class="tab-bar">
+            <button class="tab-btn active" onclick="switchTab('highlights', this)">Highlights</button>
+            <button class="tab-btn" onclick="switchTab('announcements', this)">Announcements</button>
+            <button class="tab-btn" onclick="switchTab('discussion', this)">Discussion</button>
+            <button class="tab-btn" onclick="switchTab('events', this)">Events</button>
+            <button class="tab-btn" onclick="switchTab('contacts', this)">Contacts</button>
+        </div>
+
+        <!-- Highlights tab -->
+        <div id="tab-highlights" class="tab-content">
+            {% if is_exec %}
+            {% if highlights_count < 10 %}
+            <form method="post" action="{% url 'add_highlight' club.slug %}" enctype="multipart/form-data"
+                  style="background:#f9f9f9;border:1px solid #e0e0e0;border-radius:10px;padding:20px;margin-bottom:28px;">
+                {% csrf_token %}
+                <div style="font-weight:bold;font-size:0.95rem;color:#232D4B;margin-bottom:14px;">
+                    Add a Highlight
+                    <span style="font-weight:normal;font-size:0.82rem;color:#888;margin-left:8px;">{{ highlights_count }}/10 used</span>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:12px;">
+                    <div>
+                        <div style="font-size:0.85rem;font-weight:600;color:#555;margin-bottom:6px;">Image</div>
+                        <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;">
+                            <span id="highlight-file-btn" style="background:#232D4B;color:#fff;border-radius:6px;padding:7px 16px;font-size:0.88rem;font-family:inherit;font-weight:600;white-space:nowrap;">Choose Image</span>
+                            <span id="highlight-file-name" style="font-size:0.85rem;color:#888;">No file chosen</span>
+                            <input type="file" name="image" accept="image/*" required id="highlight-image-input"
+                                   style="position:absolute;opacity:0;width:0;height:0;" onchange="updateHighlightFileName(this)">
+                        </label>
+                    </div>
+                    <label style="font-size:0.85rem;font-weight:600;color:#555;">
+                        Caption <span style="font-weight:normal;color:#aaa;">(optional)</span>
+                        <input type="text" name="caption" maxlength="300" placeholder="Add a caption..."
+                               style="display:block;margin-top:4px;width:100%;padding:8px 10px;border:1px solid #ddd;border-radius:6px;font-size:0.9rem;font-family:inherit;">
+                    </label>
+                    <div>
+                        <button type="submit" class="club-btn" style="-webkit-appearance:none;appearance:none;font-size:0.95rem;padding:9px 20px;border-radius:6px;">
+                            Upload Highlight
+                        </button>
+                    </div>
+                </div>
+            </form>
+            {% else %}
+            <div style="background:#fff8e1;border:1px solid #ffe082;border-radius:8px;padding:12px 16px;margin-bottom:24px;font-size:0.88rem;color:#7a5c00;">
+                You've reached the 10-highlight limit. Delete an existing highlight to add a new one.
+            </div>
+            {% endif %}
+            {% endif %}
+
+            {% if highlights %}
+            {% if is_exec %}<p style="font-size:0.8rem;color:#aaa;margin-bottom:10px;">Drag highlights to reorder them.</p>{% endif %}
+            <div id="highlights-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:20px;">
+                {% for h in highlights %}
+                <div class="highlight-card" data-id="{{ h.id }}"
+                     {% if is_exec %}draggable="true"{% endif %}
+                     style="border-radius:10px;overflow:hidden;border:1px solid #e0e0e0;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,0.06);{% if is_exec %}cursor:grab;{% endif %}">
+                    <img src="{{ h.image.url }}" alt="Highlight {{ h.order }}"
+                         style="width:100%;height:180px;object-fit:cover;display:block;cursor:pointer;"
+                         onclick="openHighlightViewer('{{ h.image.url }}', {{ h.id }})">
+                    <div style="padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                        <p style="font-size:0.88rem;color:#444;margin:0;line-height:1.4;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;cursor:pointer;flex:1;min-width:0;"
+                           onclick="openHighlightViewer('{{ h.image.url }}', {{ h.id }})">{{ h.caption }}</p>
+                        {% if is_exec %}
+                        <button type="button" title="Delete highlight"
+                                style="background:none;border:none;cursor:pointer;padding:2px;color:#c0392b;display:flex;align-items:center;flex-shrink:0;"
+                                onclick="openDeleteHighlight('{% url 'delete_highlight' club.slug h.id %}')">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" style="width:17px;height:17px;">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" />
+                            </svg>
+                        </button>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div style="text-align:center;padding:48px 0;color:#aaa;">
+                {% if is_exec %}
+                <p style="font-size:1rem;">No highlights yet. Upload your first one above!</p>
+                {% else %}
+                <p style="font-size:1rem;">This club hasn't added any highlights yet.</p>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Announcements tab -->
+        <div id="tab-announcements" class="tab-content" style="display:none;">
+            {% if is_exec %}
+            <form method="post" action="{% url 'post_announcement' club.slug %}" class="compose-box" id="ann-compose">
+                {% csrf_token %}
+                <input type="hidden" name="post_type" id="ann-post-type" value="message">
+                <!-- Message mode -->
+                <div id="ann-message-fields">
+                    <div class="compose-textarea-row">
+                        <textarea name="content" id="ann-content" class="compose-textarea" placeholder="Write a message to your members..." rows="2" required></textarea>
+                        <button type="submit" class="compose-send-btn" title="Post announcement">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width:16px;height:16px;">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 12 3.269 3.125A59.769 59.769 0 0 1 21.485 12 59.768 59.768 0 0 1 3.27 20.875L5.999 12Zm0 0h7.5" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <!-- Poll mode -->
+                <div id="ann-poll-fields" style="display:none;">
+                    <div class="compose-textarea-row">
+                        <textarea name="poll_question" id="ann-poll-question" class="compose-textarea" placeholder="Ask your members a question..." rows="2" oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'" style="resize:none;overflow:hidden;"></textarea>
+                        <button type="submit" class="compose-send-btn" title="Post poll">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width:16px;height:16px;">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 12 3.269 3.125A59.769 59.769 0 0 1 21.485 12 59.768 59.768 0 0 1 3.27 20.875L5.999 12Zm0 0h7.5" />
+                            </svg>
+                        </button>
+                    </div>
+                    <div style="border-top:1px solid #e8e8e8;padding:10px 14px 12px;">
+                        <div id="poll-options-list" style="display:flex;flex-direction:column;gap:6px;margin-bottom:8px;"></div>
+                        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+                            <input type="text" id="poll-option-input" placeholder="Add an option..." style="width:220px;padding:7px 10px;border:1px solid #ddd;border-radius:6px;font-size:0.88rem;font-family:inherit;">
+                            <button type="button" onclick="addPollOption()" style="background:#232D4B;color:#fff;border:none;border-radius:6px;padding:7px 14px;font-size:0.85rem;font-weight:bold;cursor:pointer;font-family:inherit;">Add</button>
+                        </div>
+                        <label style="display:flex;align-items:center;gap:6px;font-size:0.85rem;color:#555;cursor:pointer;padding-left:0.5px;">
+                            <input type="checkbox" name="allow_other" id="ann-allow-other" value="1"> Add "Other" Response (Free Response)
+                        </label>
+                    </div>
+                </div>
+                <div class="compose-visibility-row">
+                    <label><input type="radio" name="post_type_display" id="toggle-message" onclick="setAnnType('message')" checked> Message</label>
+                    <label><input type="radio" name="post_type_display" id="toggle-poll" onclick="setAnnType('poll')"> Poll</label>
+                    <span style="width:1px;background:#e8e8e8;margin:0 4px;"></span>
+                    <label><input type="radio" name="visibility" value="everyone" checked> Everyone</label>
+                    <label><input type="radio" name="visibility" value="members"> Members Only</label>
+                </div>
+            </form>
+            {% endif %}
+
+            <div class="search-bar" style="margin-bottom:16px;{% if is_exec %}margin-top:16px;{% endif %}">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width:18px;height:18px;">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+                </svg>
+                <input type="text" placeholder="Search announcements..." oninput="filterAnnouncements(this.value)">
+            </div>
+
+            <div id="announcements-list">
+            {% if announcements %}
+                {% for ann in announcements %}
+                <div class="ann-item" data-content="{{ ann.content|lower }}">
+                    {% load static %}
+                    <img class="ann-avatar"
+                         src="{% if ann.author.profile_picture %}{{ ann.author.profile_picture.url }}{% else %}{% static 'defaultpfp.jpg' %}{% endif %}"
+                         alt="{{ ann.author.first_name }}">
+                    <div class="ann-body">
+                        <div class="ann-header">
+                            <span class="ann-author">{{ ann.author.first_name }} {{ ann.author.last_name }}</span>
+                            <span class="ann-audience">to {% if ann.visibility == 'members' %}Club{% else %}Everyone{% endif %}</span>
+                            {% if ann.type == 'poll' %}<span style="font-size:0.75rem;background:#E57200;color:#fff;border-radius:99px;padding:2px 8px;font-weight:bold;">Poll</span>{% else %}<span style="font-size:0.75rem;background:#232D4B;color:#fff;border-radius:99px;padding:2px 8px;font-weight:bold;">Announcement</span>{% endif %}
+                            {% if is_exec %}<button type="button" onclick="openDeleteAnn({{ ann.id }}, '{{ club.slug }}')" style="-webkit-appearance:none;appearance:none;background:none;border:none;padding:0;cursor:pointer;color:#e53935;display:inline-flex;align-items:center;" title="Delete"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width:16px;height:16px;"><path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" /></svg></button>{% endif %}
+                            <span class="ann-date">{{ ann.created_at|date:"M d, Y" }}</span>
+                        </div>
+                        <div class="ann-text">{{ ann.content }}</div>
+
+                        {% if ann.type == 'poll' %}
+                        <div class="poll-block" id="poll-{{ ann.id }}" style="margin-top:12px;">
+                            {% if ann.user_vote %}
+                            <!-- Results view -->
+                            <div class="poll-results" id="poll-results-{{ ann.id }}">
+                                {% for opt in ann.poll_data_options %}
+                                <div style="margin-bottom:8px;">
+                                    <div style="display:flex;justify-content:space-between;font-size:0.85rem;margin-bottom:3px;">
+                                        <span {% if ann.user_vote == opt.id %}style="font-weight:bold;color:#232D4B;"{% endif %}>{{ opt.text }}{% if ann.user_vote == opt.id %} <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width:14px;height:14px;display:inline;vertical-align:middle;color:#232D4B;"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" /></svg>{% endif %}</span>
+                                        <span style="color:#888;">{{ opt.vote_count }} ({{ opt.pct }}%)</span>
+                                    </div>
+                                    <div style="background:#f0f0f0;border-radius:99px;height:8px;overflow:hidden;">
+                                        <div style="background:#232D4B;height:100%;width:{{ opt.pct }}%;border-radius:99px;transition:width 0.4s;"></div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                                {% if ann.allow_other %}
+                                <div style="margin-bottom:8px;">
+                                    <div style="display:flex;justify-content:space-between;font-size:0.85rem;margin-bottom:3px;">
+                                        <span {% if ann.user_vote == 'other' %}style="font-weight:bold;color:#232D4B;"{% endif %}>Other{% if ann.user_vote == 'other' %}: {{ ann.user_other_text }} <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width:14px;height:14px;display:inline;vertical-align:middle;color:#232D4B;"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" /></svg>{% endif %}</span>
+                                        <span style="color:#888;">{{ ann.other_votes }} ({{ ann.other_pct }}%)</span>
+                                    </div>
+                                    <div style="background:#f0f0f0;border-radius:99px;height:8px;overflow:hidden;">
+                                        <div style="background:#232D4B;height:100%;width:{{ ann.other_pct }}%;border-radius:99px;"></div>
+                                    </div>
+                                </div>
+                                {% endif %}
+                                <div style="font-size:0.78rem;color:#aaa;margin-top:6px;display:flex;align-items:center;gap:10px;">
+                                    <span>{{ ann.total_votes }} vote{{ ann.total_votes|pluralize }}</span>
+                                    {% if user.is_authenticated %}<button type="button" onclick="undoVote({{ ann.id }}, '{{ club.slug }}')" style="background:none;border:none;padding:0;font-size:0.78rem;color:#232D4B;cursor:pointer;font-family:inherit;text-decoration:underline;">Undo vote</button>{% endif %}
+                                </div>
+                            </div>
+                            {% else %}
+                            <!-- Voting view -->
+                            <div class="poll-vote-form" id="poll-vote-{{ ann.id }}" data-ann="{{ ann.id }}" data-slug="{{ club.slug }}">
+                                {% for opt in ann.poll_data_options %}
+                                <label style="display:flex;align-items:center;gap:8px;font-size:0.88rem;margin-bottom:8px;cursor:pointer;">
+                                    <input type="radio" name="poll-{{ ann.id }}" value="{{ opt.id }}" onchange="onPollChange({{ ann.id }})"> {{ opt.text }}{% if ann.user_vote == opt.id %} <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width:14px;height:14px;display:inline;vertical-align:middle;color:#232D4B;"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" /></svg>{% endif %}
+                                </label>
+                                {% endfor %}
+                                {% if ann.allow_other %}
+                                <label style="display:flex;align-items:center;gap:8px;font-size:0.88rem;margin-bottom:6px;cursor:pointer;">
+                                    <input type="radio" name="poll-{{ ann.id }}" value="other" onchange="onPollChange({{ ann.id }})"> Other
+                                </label>
+                                <input type="text" id="poll-other-{{ ann.id }}" placeholder="Your answer..." style="display:none;width:100%;padding:7px 10px;border:1px solid #ddd;border-radius:6px;font-size:0.85rem;font-family:inherit;margin-bottom:6px;">
+                                {% endif %}
+                                {% if user.is_authenticated %}
+                                <button type="button" id="poll-vote-btn-{{ ann.id }}" onclick="submitVote({{ ann.id }}, '{{ club.slug }}')"
+                                    style="margin-top:4px;background:#232D4B;color:#fff;border:none;border-radius:6px;padding:7px 18px;font-size:0.85rem;font-weight:bold;cursor:pointer;font-family:inherit;opacity:0.4;pointer-events:none;">Vote</button>
+                                {% else %}
+                                <p style="font-size:0.82rem;color:#888;margin-top:4px;">Log in to vote.</p>
+                                {% endif %}
+                            </div>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p id="ann-empty" style="color:#888;">No announcements yet.</p>
+            {% endif %}
+            </div>
+            <p id="ann-no-results" style="display:none;color:#888;">No announcements match your search.</p>
+        </div>
+
+        <!-- Discussion tab -->
+        <div id="tab-discussion" class="tab-content" style="display:none;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px;">
+                <div class="search-bar">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width:18px;height:18px;">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+                    </svg>
+                    <input type="text" placeholder="Search discussions..." oninput="filterItems('discussion-list', this.value)">
+                </div>
+                {% if is_member %}
+                <a href="{% url 'forum_new_thread' club.slug %}" class="club-btn">+ New Post</a>
+                {% endif %}
+            </div>
+            {% if not is_member %}
+            <p style="font-size:0.8rem;color:#888;margin-bottom:12px;">* You must be a member to view and interact with discussion posts.</p>
+            {% endif %}
+            <div id="discussion-list">
+            {% if threads %}
+                {% for thread in threads %}
+                {% if not thread.is_deleted %}
+                <div class="thread-card" data-search="{{ thread.title|lower }} {{ thread.author.first_name|lower }} {{ thread.author.last_name|lower }}">
+                    <div class="thread-header">
+                        <div style="display:flex;align-items:center;gap:8px;">
+                            {% if thread.is_pinned %}
+                            <span style="font-size:11px;background:#232D4B;color:#fff;padding:2px 7px;border-radius:99px;font-weight:bold;">Pinned</span>
+                            {% endif %}
+                            {% if is_member %}
+                            <a href="{% url 'forum_thread' club.slug thread.id %}" style="text-decoration:none;">
+                                <span class="thread-title">{{ thread.title }}</span>
+                            </a>
+                            {% else %}
+                            <span class="thread-title" style="color:#888;">{{ thread.title }}</span>
+                            {% endif %}
+                        </div>
+                        <span class="thread-meta">{{ thread.likes.count }} ♥</span>
+                    </div>
+                    <div class="thread-meta">
+                        {{ thread.author.first_name }} {{ thread.author.last_name }} &middot; {{ thread.created_at|date:"M d, Y" }}
+                    </div>
+                    {% if is_exec %}
+                    <div style="display:flex;gap:6px;margin-top:8px;">
+                        <form method="post" action="{% url 'pin_thread' club.slug thread.id %}">
+                            {% csrf_token %}
+                            <button type="submit" style="font-size:11px;padding:3px 8px;border-radius:4px;border:1px solid #232D4B;background:none;color:#232D4B;cursor:pointer;">
+                                {% if thread.is_pinned %}Unpin{% else %}Pin{% endif %}
+                            </button>
+                        </form>
+                        <form method="post" action="{% url 'delete_thread' club.slug thread.id %}" onsubmit="return confirm('Delete this thread?')">
+                            {% csrf_token %}
+                            <button type="submit" style="font-size:11px;padding:3px 8px;border-radius:4px;border:1px solid #c0392b;background:none;color:#c0392b;cursor:pointer;">Delete</button>
+                        </form>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endif %}
+                {% endfor %}
+            {% else %}
+                <p style="color:#888;">No posts yet.{% if is_member %} Be the first to start a discussion!{% endif %}</p>
+            {% endif %}
+            </div><!-- end discussion-list -->
+        </div>
+
+        <!-- Events tab -->
+        <div id="tab-events" class="tab-content" style="display:none;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px;">
+                <div class="search-bar">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width:18px;height:18px;">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+                    </svg>
+                    <input type="text" placeholder="Search events..." oninput="filterItems('events-list', this.value)">
+                </div>
+                {% if is_exec %}
+                <button type="button" class="club-btn" onclick="document.getElementById('createEventModal').classList.add('open')">+ New Event</button>
+                {% endif %}
+            </div>
+            <div id="events-list">
+            {% if events %}
+                {% for event in events %}
+                <div class="event-card" data-search="{{ event.title|lower }} {{ event.location|lower }}" style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;">
+                    <div onclick="openEventModal('{{ event.id }}')">
+                        <div class="event-title">{{ event.title }}</div>
+                        <div class="event-meta">{{ event.date|date:"M d, Y" }} at {{ event.time|time:"g:i A" }} &middot; {{ event.location }}</div>
+                    </div>
+                    {% if user.is_authenticated %}
+                    <form method="post" action="{% url 'rsvp_event' event.id %}" style="flex-shrink:0;margin-left:16px;">
+                        {% csrf_token %}
+                        {% if event.id in rsvped_ids %}
+                        <button type="submit" class="club-btn secondary-btn" style="white-space:nowrap;">Cancel RSVP</button>
+                        {% else %}
+                        <button type="submit" class="club-btn secondary-btn" style="white-space:nowrap;">RSVP</button>
+                        {% endif %}
+                    </form>
+                    {% endif %}
+                </div>
+
+                <!-- Event detail modal -->
+                <div class="modal-overlay" id="event-modal-{{ event.id }}">
+                    <div class="modal">
+                        <h2>{{ event.title }}</h2>
+                        <div class="profile-row"><span class="profile-label">Date: </span><span>{{ event.date|date:"M d, Y" }}</span></div>
+                        <div class="profile-row"><span class="profile-label">Time: </span><span>{{ event.time|time:"g:i A" }}</span></div>
+                        <div class="profile-row"><span class="profile-label">Location: </span><span>{{ event.location }}</span></div>
+                        {% if event.description %}
+                        <div style="margin-top:16px;font-size:0.95rem;color:#444;line-height:1.6;">{{ event.description }}</div>
+                        {% endif %}
+                        {% if is_exec %}<div style="margin-top:12px;font-size:0.85rem;color:#888;">{{ event.rsvps.count }} RSVP{{ event.rsvps.count|pluralize }}</div>{% endif %}
+                        <div class="modal-footer">
+                            <button class="cancel-btn" onclick="closeEventModal('{{ event.id }}')">Close</button>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p style="color:#888;">No events scheduled yet.{% if is_exec %} Create one above!{% endif %}</p>
+            {% endif %}
+            </div><!-- end events-list -->
+        </div>
+        <!-- Contacts tab -->
+        <div id="tab-contacts" class="tab-content" style="display:none;">
+            {% if is_member or is_exec %}
+            <!-- Show all members to members/execs -->
+            <div style="margin-bottom:16px;">
+                <div style="font-size:0.72rem;font-weight:bold;letter-spacing:0.09em;text-transform:uppercase;color:#888;margin-bottom:10px;">Executive Team</div>
+                {% for m in exec_members %}
+                <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #f0f0f0;">
+                    <div style="display:flex;align-items:center;gap:10px;">
+                        {% load static %}
+                        <img src="{% if m.user.profile_picture %}{{ m.user.profile_picture.url }}{% else %}{% static 'defaultpfp.jpg' %}{% endif %}"
+                             style="width:36px;height:36px;border-radius:50%;object-fit:cover;">
+                        <div>
+                            <div style="font-weight:bold;font-size:0.9rem;">{{ m.user.first_name }} {{ m.user.last_name }}</div>
+                            <div style="font-size:0.8rem;color:#888;">Executive</div>
+                        </div>
+                    </div>
+                    {% if user.is_authenticated and m.user != user %}
+                    <a href="{% url 'dm_conversation' m.user.username %}" class="club-btn secondary-btn" style="font-size:0.8rem;padding:6px 12px;">Message</a>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+
+            <div>
+                <div style="font-size:0.72rem;font-weight:bold;letter-spacing:0.09em;text-transform:uppercase;color:#888;margin-bottom:10px;">General Members</div>
+                {% for m in general_members %}
+                {% if m.role != 'executive' %}
+                <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #f0f0f0;">
+                    <div style="display:flex;align-items:center;gap:10px;">
+                        <img src="{% if m.user.profile_picture %}{{ m.user.profile_picture.url }}{% else %}{% static 'defaultpfp.jpg' %}{% endif %}"
+                             style="width:36px;height:36px;border-radius:50%;object-fit:cover;">
+                        <div>
+                            <div style="font-weight:bold;font-size:0.9rem;">{{ m.user.first_name }} {{ m.user.last_name }}</div>
+                            <div style="font-size:0.8rem;color:#888;">Member</div>
+                        </div>
+                    </div>
+                    {% if user.is_authenticated and m.user != user %}
+                    <a href="{% url 'dm_conversation' m.user.username %}" class="club-btn secondary-btn" style="font-size:0.8rem;padding:6px 12px;">Message</a>
+                    {% endif %}
+                </div>
+                {% endif %}
+                {% endfor %}
+            </div>
+
+            {% else %}
+            <!-- Non-members only see exec team -->
+            <div style="font-size:0.72rem;font-weight:bold;letter-spacing:0.09em;text-transform:uppercase;color:#888;margin-bottom:10px;">Executive Team</div>
+            {% for m in exec_members %}
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #f0f0f0;">
+                <div style="display:flex;align-items:center;gap:10px;">
+                    {% load static %}
+                    <img src="{% if m.user.profile_picture %}{{ m.user.profile_picture.url }}{% else %}{% static 'defaultpfp.jpg' %}{% endif %}"
+                         style="width:36px;height:36px;border-radius:50%;object-fit:cover;">
+                    <div>
+                        <div style="font-weight:bold;font-size:0.9rem;">{{ m.user.first_name }} {{ m.user.last_name }}</div>
+                        <div style="font-size:0.8rem;color:#888;">Executive</div>
+                    </div>
+                </div>
+                {% if user.is_authenticated and m.user != user %}
+                <a href="{% url 'dm_conversation' m.user.username %}" class="club-btn secondary-btn" style="font-size:0.8rem;padding:6px 12px;">Message</a>
+                {% endif %}
+            </div>
+            {% empty %}
+            <p style="color:#888;">No executive members listed yet.</p>
+            {% endfor %}
+            {% if not user.is_authenticated %}
+            <p style="color:#888;margin-top:12px;font-size:0.9rem;">Sign in to message the executive team.</p>
+            {% endif %}
+            {% endif %}
+        </div>
+
+
+        </div><!-- end club-content -->
+
+    </div>
+
+</div>
+
+<script>
+function filterItems(listId, query) {
+    const q = query.toLowerCase();
+    document.querySelectorAll('#' + listId + ' [data-search]').forEach(el => {
+        el.style.display = el.dataset.search.includes(q) ? '' : 'none';
+    });
+}
+
+function openEventModal(id) { document.getElementById('event-modal-' + id).classList.add('open'); }
+function closeEventModal(id) { document.getElementById('event-modal-' + id).classList.remove('open'); }
+
+function switchTab(name, btn) {
+    document.querySelectorAll('.tab-content').forEach(el => el.style.display = 'none');
+    document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+    document.getElementById('tab-' + name).style.display = 'block';
+    btn.classList.add('active');
+}
+
+const _tabParam = new URLSearchParams(window.location.search).get('tab');
+if (_tabParam) {
+    const _tabBtn = document.querySelector(`.tab-btn[onclick*="${_tabParam}"]`);
+    if (_tabBtn) switchTab(_tabParam, _tabBtn);
+    history.replaceState(null, '', window.location.pathname);
+}
+
+function openNewAnnouncement() {
+    const annBtn = document.querySelector('.tab-btn[onclick*="announcements"]');
+    switchTab('announcements', annBtn);
+    setTimeout(() => {
+        const compose = document.getElementById('ann-compose');
+        if (compose) compose.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 50);
+}
+
+function filterAnnouncements(query) {
+    const q = query.toLowerCase().trim();
+    const items = document.querySelectorAll('#announcements-list .ann-item');
+    let visible = 0;
+    items.forEach(item => {
+        const matches = !q || item.dataset.content.includes(q);
+        item.style.display = matches ? '' : 'none';
+        if (matches) visible++;
+    });
+    const empty = document.getElementById('ann-empty');
+    const noResults = document.getElementById('ann-no-results');
+    if (noResults) noResults.style.display = (items.length > 0 && visible === 0) ? 'block' : 'none';
+    if (empty) empty.style.display = (items.length === 0 && !q) ? 'block' : 'none';
+}
+
+// ── Compose toggle ──
+let pollOptionCount = 0;
+function setAnnType(type) {
+    document.getElementById('ann-post-type').value = type;
+    const msgFields = document.getElementById('ann-message-fields');
+    const pollFields = document.getElementById('ann-poll-fields');
+    if (!msgFields) return;
+    if (type === 'message') {
+        msgFields.style.display = ''; pollFields.style.display = 'none';
+        document.getElementById('ann-content').required = true;
+        document.getElementById('ann-poll-question').required = false;
+        document.getElementById('ann-poll-question').name = '';
+    } else {
+        msgFields.style.display = 'none'; pollFields.style.display = '';
+        document.getElementById('ann-content').required = false;
+        document.getElementById('ann-poll-question').required = true;
+        document.getElementById('ann-poll-question').name = 'poll_question';
+    }
+}
+
+function addPollOption() {
+    const input = document.getElementById('poll-option-input');
+    const text = input.value.trim();
+    if (!text) return;
+    const list = document.getElementById('poll-options-list');
+    const idx = pollOptionCount++;
+    const row = document.createElement('div');
+    row.style.cssText = 'display:flex;align-items:center;gap:8px;';
+    row.innerHTML = `<input type="hidden" name="poll_options" value="${text.replace(/"/g,'&quot;')}">
+        <span style="color:#888;font-size:1rem;line-height:1;flex-shrink:0;">•</span>
+        <span style="background:#f4f5f7;border-radius:6px;padding:6px 10px;font-size:0.87rem;width:220px;">${text}</span>
+        <button type="button" onclick="this.parentElement.remove()" style="background:none;border:none;color:#aaa;cursor:pointer;font-size:1rem;padding:0 4px;">&times;</button>`;
+    list.appendChild(row);
+    input.value = '';
+    input.focus();
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    const optInput = document.getElementById('poll-option-input');
+    if (optInput) optInput.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addPollOption(); } });
+});
+
+// ── Poll voting ──
+function onPollChange(annId, prefix) {
+    const key = prefix ? `poll-${prefix}-${annId}` : `poll-${annId}`;
+    const btnKey = prefix ? `poll-vote-btn-${prefix}-${annId}` : `poll-vote-btn-${annId}`;
+    const otherKey = prefix ? `poll-other-${prefix}-${annId}` : `poll-other-${annId}`;
+    const selected = document.querySelector(`input[name="${key}"]:checked`);
+    const btn = document.getElementById(btnKey);
+    const otherInput = document.getElementById(otherKey);
+    if (otherInput) otherInput.style.display = selected && selected.value === 'other' ? 'block' : 'none';
+    if (btn) { btn.style.opacity = selected ? '1' : '0.4'; btn.style.pointerEvents = selected ? 'auto' : 'none'; }
+}
+
+function _buildPollResultsHtml(data, optionId, otherText, annId, slug, p) {
+    let html = '';
+    data.results.forEach(opt => {
+        const isVoted = String(opt.id) === String(optionId);
+        html += `<div style="margin-bottom:8px;"><div style="display:flex;justify-content:space-between;font-size:0.85rem;margin-bottom:3px;"><span ${isVoted ? 'style="font-weight:bold;color:#232D4B;"' : ''}>${opt.text}${isVoted ? ' <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width:14px;height:14px;display:inline;vertical-align:middle;"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" /></svg>' : ''}</span><span style="color:#888;">${opt.count} (${opt.pct}%)</span></div><div style="background:#f0f0f0;border-radius:99px;height:8px;overflow:hidden;"><div style="background:#232D4B;height:100%;width:${opt.pct}%;border-radius:99px;transition:width 0.4s;"></div></div></div>`;
+    });
+    if (data.other_votes !== undefined) {
+        const isOther = optionId === 'other';
+        html += `<div style="margin-bottom:8px;"><div style="display:flex;justify-content:space-between;font-size:0.85rem;margin-bottom:3px;"><span ${isOther ? 'style="font-weight:bold;color:#232D4B;"' : ''}>Other${isOther && otherText ? ': ' + otherText : ''}${isOther ? ' <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width:14px;height:14px;display:inline;vertical-align:middle;"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" /></svg>' : ''}</span><span style="color:#888;">${data.other_votes} (${data.other_pct}%)</span></div><div style="background:#f0f0f0;border-radius:99px;height:8px;overflow:hidden;"><div style="background:#232D4B;height:100%;width:${data.other_pct}%;border-radius:99px;"></div></div></div>`;
+    }
+    const undoCall = p ? `undoVote(${annId}, '${slug}', '${p}')` : `undoVote(${annId}, '${slug}')`;
+    html += `<div style="font-size:0.78rem;color:#aaa;margin-top:6px;display:flex;align-items:center;gap:10px;"><span>${data.total} vote${data.total !== 1 ? 's' : ''}</span><button type="button" onclick="${undoCall}" style="background:none;border:none;padding:0;font-size:0.78rem;color:#232D4B;cursor:pointer;font-family:inherit;text-decoration:underline;">Undo vote</button></div>`;
+    return html;
+}
+
+function _buildPollVoteFormHtml(data, annId, slug, p) {
+    const nameKey = p ? `poll-${p}-${annId}` : `poll-${annId}`;
+    const otherKey = p ? `poll-other-${p}-${annId}` : `poll-other-${annId}`;
+    const btnKey = p ? `poll-vote-btn-${p}-${annId}` : `poll-vote-btn-${annId}`;
+    const changeCall = p ? `onPollChange(${annId}, '${p}')` : `onPollChange(${annId})`;
+    const submitCall = p ? `submitVote(${annId}, '${slug}', '${p}')` : `submitVote(${annId}, '${slug}')`;
+    let html = '';
+    data.results.forEach(opt => {
+        html += `<label style="display:flex;align-items:center;gap:8px;font-size:0.88rem;margin-bottom:8px;cursor:pointer;"><input type="radio" name="${nameKey}" value="${opt.id}" onchange="${changeCall}"> ${opt.text}</label>`;
+    });
+    if (data.allow_other) {
+        html += `<label style="display:flex;align-items:center;gap:8px;font-size:0.88rem;margin-bottom:6px;cursor:pointer;"><input type="radio" name="${nameKey}" value="other" onchange="${changeCall}"> Other</label>`;
+        html += `<input type="text" id="${otherKey}" placeholder="Your answer..." style="display:none;width:100%;padding:7px 10px;border:1px solid #ddd;border-radius:6px;font-size:0.85rem;font-family:inherit;margin-bottom:6px;">`;
+    }
+    html += `<button type="button" id="${btnKey}" onclick="${submitCall}" style="margin-top:4px;background:#232D4B;color:#fff;border:none;border-radius:6px;padding:7px 18px;font-size:0.85rem;font-weight:bold;cursor:pointer;font-family:inherit;opacity:0.4;pointer-events:none;">Vote</button>`;
+    return html;
+}
+
+function _syncAllPollInstances(annId, slug, renderFn) {
+    [null, 'latest'].forEach(p => {
+        const resultsId = p ? `poll-results-${p}-${annId}` : `poll-results-${annId}`;
+        const voteId = p ? `poll-vote-${p}-${annId}` : `poll-vote-${annId}`;
+        const target = document.getElementById(resultsId) || document.getElementById(voteId);
+        if (target) renderFn(target, p);
+    });
+}
+
+async function submitVote(annId, slug, prefix) {
+    const key = prefix ? `poll-${prefix}-${annId}` : `poll-${annId}`;
+    const otherKey = prefix ? `poll-other-${prefix}-${annId}` : `poll-other-${annId}`;
+    const selected = document.querySelector(`input[name="${key}"]:checked`);
+    if (!selected) return;
+    const optionId = selected.value;
+    const otherText = optionId === 'other' ? (document.getElementById(otherKey)?.value.trim() || '') : '';
+    const res = await fetch(`/clubs/${slug}/announcements/${annId}/vote/`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json', 'X-CSRFToken': getCsrf()},
+        body: JSON.stringify({option_id: optionId, other_text: otherText}),
+    });
+    const data = await res.json();
+    if (!data.ok) return;
+    _syncAllPollInstances(annId, slug, (target, p) => {
+        const resultsId = p ? `poll-results-${p}-${annId}` : `poll-results-${annId}`;
+        target.outerHTML = `<div class="poll-results" id="${resultsId}">${_buildPollResultsHtml(data, optionId, otherText, annId, slug, p)}</div>`;
+    });
+}
+
+async function undoVote(annId, slug, prefix) {
+    const res = await fetch(`/clubs/${slug}/announcements/${annId}/unvote/`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json', 'X-CSRFToken': getCsrf()},
+    });
+    const data = await res.json();
+    if (!data.ok) return;
+    _syncAllPollInstances(annId, slug, (target, p) => {
+        const voteId = p ? `poll-vote-${p}-${annId}` : `poll-vote-${annId}`;
+        target.outerHTML = `<div class="poll-vote-form" id="${voteId}">${_buildPollVoteFormHtml(data, annId, slug, p)}</div>`;
+    });
+}
+</script>
+<script>
+function openDeleteAnn(annId, slug) {
+    document.getElementById('deleteAnnForm').action = `/clubs/${slug}/announcements/${annId}/delete/`;
+    document.getElementById('deleteAnnModal').classList.add('open');
+}
+
+function openDeleteHighlight(url) {
+    document.getElementById('deleteHighlightForm').action = url;
+    document.getElementById('deleteHighlightModal').classList.add('open');
+}
+
+function updateHighlightFileName(input) {
+    document.getElementById('highlight-file-name').textContent = input.files[0] ? input.files[0].name : 'No file chosen';
+}
+
+const _highlightCaptions = {
+    {% for h in highlights %}"{{ h.id }}": "{{ h.caption|escapejs }}"{% if not forloop.last %},{% endif %}{% endfor %}
+};
+
+function openHighlightViewer(imgUrl, highlightId) {
+    document.getElementById('highlight-viewer-img').src = imgUrl;
+    document.getElementById('highlight-viewer-caption').textContent = _highlightCaptions[String(highlightId)] || '';
+    document.getElementById('highlightViewerModal').classList.add('open');
+}
+
+function closeHighlightViewer() {
+    document.getElementById('highlightViewerModal').classList.remove('open');
+    document.getElementById('highlight-viewer-img').src = '';
+}
+
+{% if is_exec %}
+(function() {
+    const grid = document.getElementById('highlights-grid');
+    if (!grid) return;
+    let dragged = null;
+
+    grid.addEventListener('dragstart', e => {
+        dragged = e.target.closest('.highlight-card');
+        if (!dragged) return;
+        dragged.style.opacity = '0.4';
+        e.dataTransfer.effectAllowed = 'move';
+    });
+
+    grid.addEventListener('dragend', e => {
+        const card = e.target.closest('.highlight-card');
+        if (card) card.style.opacity = '';
+        document.querySelectorAll('.highlight-card').forEach(c => c.classList.remove('drag-over'));
+        dragged = null;
+    });
+
+    grid.addEventListener('dragover', e => {
+        e.preventDefault();
+        const target = e.target.closest('.highlight-card');
+        if (!target || target === dragged) return;
+        document.querySelectorAll('.highlight-card').forEach(c => c.classList.remove('drag-over'));
+        target.classList.add('drag-over');
+        const cards = [...grid.querySelectorAll('.highlight-card')];
+        const draggedIdx = cards.indexOf(dragged);
+        const targetIdx = cards.indexOf(target);
+        if (draggedIdx < targetIdx) {
+            grid.insertBefore(dragged, target.nextSibling);
+        } else {
+            grid.insertBefore(dragged, target);
+        }
+    });
+
+    grid.addEventListener('drop', e => {
+        e.preventDefault();
+        document.querySelectorAll('.highlight-card').forEach(c => c.classList.remove('drag-over'));
+        const ids = [...grid.querySelectorAll('.highlight-card')].map(c => c.dataset.id);
+        fetch('{% url "reorder_highlights" club.slug %}', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token }}'},
+            body: JSON.stringify({order: ids}),
+        });
+    });
+})();
+{% endif %}
+
+function addSocialRow() {
+    const container = document.getElementById('socialsContainer');
+    const row = document.createElement('div');
+    row.className = 'social-row';
+    row.style.cssText = 'display:flex;align-items:center;gap:8px;';
+    row.innerHTML = `<select name="social_platform" style="width:30%;padding:8px 10px;border:1px solid #ddd;border-radius:8px;font-family:inherit;font-size:0.9rem;background:#fff;">
+        <option value="discord">Discord</option>
+        <option value="groupme">GroupMe</option>
+        <option value="instagram">Instagram</option>
+        <option value="whatsapp">WhatsApp</option>
+        <option value="website">Website</option>
+    </select>
+    <input type="url" name="social_url" placeholder="https://..." style="flex:1;padding:8px 10px;border:1px solid #ddd;border-radius:8px;font-family:inherit;font-size:0.9rem;">
+    <button type="button" onclick="this.closest('.social-row').remove()" style="background:none;border:none;cursor:pointer;color:#aaa;font-size:1.1rem;line-height:1;padding:4px;">×</button>`;
+    container.appendChild(row);
+}
+
+function toggleSaveDetail(btn, slug) {
+    fetch('/clubs/' + slug + '/save/', {
+        method: 'POST',
+        headers: { 'X-CSRFToken': getCsrf() },
+    })
+    .then(r => r.json())
+    .then(data => {
+        btn.classList.toggle('saved', data.saved);
+        btn.querySelector('.icon-save').style.display = data.saved ? 'none' : 'inline';
+        btn.querySelector('.icon-unsave').style.display = data.saved ? 'inline' : 'none';
+        btn.querySelector('.save-label').textContent = data.saved ? 'Saved' : 'Save';
+    });
+}
+
+function toggleNav() {
+    document.getElementById('navIcon').classList.toggle('open');
+}
+document.addEventListener('click', function(e) {
+    const nav = document.getElementById('navIcon');
+    if (!nav.contains(e.target)) nav.classList.remove('open');
+});
+</script>
+
+{% if is_exec %}
+<div class="modal-overlay" id="uploadImageModal">
+    <div class="modal">
+        <h2>Manage Club Media</h2>
+        <form method="post" enctype="multipart/form-data" action="{% url 'upload_club_image' club.slug %}">
+            {% csrf_token %}
+            <div style="margin-bottom:18px;">
+                <div style="font-weight:600;margin-bottom:6px;">Profile Picture</div>
+                <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;">
+                    <span style="background:#232D4B;color:#fff;border-radius:6px;padding:7px 16px;font-size:0.88rem;font-family:inherit;font-weight:600;white-space:nowrap;">Choose Image</span>
+                    <span id="pfp-file-name" style="font-size:0.85rem;color:#888;">No file chosen</span>
+                    <input type="file" name="club_profile_picture" id="club_profile_picture" accept="image/*"
+                           style="position:absolute;opacity:0;width:0;height:0;" onchange="document.getElementById('pfp-file-name').textContent = this.files[0] ? this.files[0].name : 'No file chosen'">
+                </label>
+            </div>
+            <div>
+                <div style="font-weight:600;margin-bottom:6px;">Banner Image</div>
+                <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;">
+                    <span style="background:#232D4B;color:#fff;border-radius:6px;padding:7px 16px;font-size:0.88rem;font-family:inherit;font-weight:600;white-space:nowrap;">Choose Image</span>
+                    <span id="banner-file-name" style="font-size:0.85rem;color:#888;">No file chosen</span>
+                    <input type="file" name="club_image" id="club_image" accept="image/*"
+                           style="position:absolute;opacity:0;width:0;height:0;" onchange="document.getElementById('banner-file-name').textContent = this.files[0] ? this.files[0].name : 'No file chosen'">
+                </label>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="cancel-btn" onclick="document.getElementById('uploadImageModal').classList.remove('open')">Cancel</button>
+                <button type="submit" class="club-btn">Upload</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+<div class="modal-overlay" id="highlightViewerModal" onclick="if(event.target===this)closeHighlightViewer()" style="align-items:center;justify-content:center;">
+    <div style="background:#fff;border-radius:12px;max-width:720px;width:92%;max-height:90vh;overflow:hidden;display:flex;flex-direction:column;position:relative;">
+        <button onclick="closeHighlightViewer()" style="position:absolute;top:10px;right:12px;background:none;border:none;cursor:pointer;font-size:1.4rem;color:#888;line-height:1;z-index:1;">&#x2715;</button>
+        <img id="highlight-viewer-img" src="" alt="Highlight"
+             style="width:100%;max-height:60vh;object-fit:contain;background:#111;display:block;">
+        <div id="highlight-viewer-caption" style="padding:16px 20px;font-size:0.95rem;color:#333;line-height:1.5;white-space:pre-wrap;overflow-y:auto;max-height:160px;"></div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="deleteHighlightModal">
+    <div class="modal" style="max-width:420px;">
+        <h2>Delete Highlight</h2>
+        <p style="color:#555;margin-bottom:24px;">Are you sure you want to delete this highlight? This cannot be undone.</p>
+        <form id="deleteHighlightForm" method="POST" action="">
+            {% csrf_token %}
+            <div style="display:flex;gap:10px;justify-content:flex-end;">
+                <button type="button" class="cancel-btn" onclick="document.getElementById('deleteHighlightModal').classList.remove('open')">Cancel</button>
+                <button type="submit" style="-webkit-appearance:none;appearance:none;background:#e53935;color:#fff;border:none;padding:10px 18px;border-radius:6px;font-weight:bold;cursor:pointer;font-family:inherit;font-size:1rem;">Delete</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if is_exec %}
+<div class="modal-overlay" id="deleteAnnModal">
+    <div class="modal" style="max-width:420px;">
+        <h2>Delete Announcement</h2>
+        <p style="color:#555;margin-bottom:24px;">Are you sure you want to delete this announcement? This cannot be undone.</p>
+        <form id="deleteAnnForm" method="POST" action="">
+            {% csrf_token %}
+            <div style="display:flex;gap:10px;justify-content:flex-end;">
+                <button type="button" class="cancel-btn" onclick="document.getElementById('deleteAnnModal').classList.remove('open')">Cancel</button>
+                <button type="submit" style="-webkit-appearance:none;appearance:none;background:#e53935;color:#fff;border:none;padding:10px 18px;border-radius:6px;font-weight:bold;cursor:pointer;font-family:inherit;font-size:1rem;">Delete</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="modal-overlay" id="editClubInfoModal">
+    <div class="modal">
+        <h2>Edit Club Info — {{ club.name }}</h2>
+        <form method="POST" action="{% url 'edit_club_info' club.slug %}" id="editClubInfoForm">
+            {% csrf_token %}
+            <label style="display:block;margin-bottom:6px;font-weight:600;">Description</label>
+            <textarea name="description" rows="4" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:8px;font-family:inherit;font-size:0.95rem;resize:vertical;margin-bottom:16px;">{{ club.description }}</textarea>
+
+            <label style="display:block;margin-bottom:6px;font-weight:600;">Tags <span style="font-weight:400;color:#888;font-size:0.85rem;">(comma-separated)</span></label>
+            <input type="text" name="tags" value="{{ club.tags }}" placeholder="e.g. academic, engineering, social" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:8px;font-family:inherit;font-size:0.95rem;margin-bottom:16px;">
+
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+                <label style="font-weight:600;margin:0;">Social Media Links</label>
+                <button type="button" onclick="addSocialRow()" style="background:#232D4B;color:#fff;border:none;border-radius:6px;padding:3px 10px;font-size:0.8rem;font-weight:bold;cursor:pointer;font-family:inherit;">+ Add</button>
+            </div>
+            <div id="socialsContainer" style="display:flex;flex-direction:column;gap:8px;margin-bottom:20px;">
+                {% for social in club.socials %}
+                <div class="social-row" style="display:flex;align-items:center;gap:8px;">
+                    <select name="social_platform" style="width:30%;padding:8px 10px;border:1px solid #ddd;border-radius:8px;font-family:inherit;font-size:0.9rem;background:#fff;">
+                        <option value="discord" {% if social.platform == 'discord' %}selected{% endif %}>Discord</option>
+                        <option value="groupme" {% if social.platform == 'groupme' %}selected{% endif %}>GroupMe</option>
+                        <option value="instagram" {% if social.platform == 'instagram' %}selected{% endif %}>Instagram</option>
+                        <option value="whatsapp" {% if social.platform == 'whatsapp' %}selected{% endif %}>WhatsApp</option>
+                        <option value="website" {% if social.platform == 'website' %}selected{% endif %}>Website</option>
+                    </select>
+                    <input type="url" name="social_url" value="{{ social.url }}" placeholder="https://..." style="flex:1;padding:8px 10px;border:1px solid #ddd;border-radius:8px;font-family:inherit;font-size:0.9rem;">
+                    <button type="button" onclick="this.closest('.social-row').remove()" style="background:none;border:none;cursor:pointer;color:#aaa;font-size:1.1rem;line-height:1;padding:4px;">×</button>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div style="display:flex;gap:10px;justify-content:flex-end;">
+                <button type="button" class="cancel-btn" onclick="document.getElementById('editClubInfoModal').classList.remove('open')">Cancel</button>
+                <button type="submit" style="-webkit-appearance:none;appearance:none;background:#E57200;color:#fff;border:none;padding:10px 18px;border-radius:6px;font-weight:bold;cursor:pointer;font-family:inherit;font-size:1rem;">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="modal-overlay" id="createEventModal">
+    <div class="modal">
+        <h2>Create Event — {{ club.name }}</h2>
+        <form method="post" action="{% url 'create_event' club.slug %}">
+            {% csrf_token %}
+            <label for="id_title">Title</label>
+            <input type="text" name="title" id="id_title" required>
+
+            <label for="id_description">Description</label>
+            <textarea name="description" id="id_description" rows="3"></textarea>
+
+            <label for="id_date">Date</label>
+            <input type="date" name="date" id="id_date" required>
+
+            <label for="id_time">Time</label>
+            <input type="time" name="start_time" id="id_time" required>
+
+            <label for="modalLocationSearch">Location</label>
+            <div class="location-wrapper">
+                <input type="text"
+                    class="location-search"
+                    id="modalLocationSearch"
+                    placeholder="Search UVA venues..."
+                    autocomplete="off"
+                    required>
+
+                <div class="location-dropdown" id="modalLocationDropdown"></div>
+            </div>
+
+            <input type="hidden" name="location" id="modal_id_location">
+
+            <label>Instagram Post (optional)</label>
+            <input type="url" name="instagram_url" placeholder="https://www.instagram.com/p/...">
+
+            <label>Facebook Post (optional)</label>
+            <input type="url" name="facebook_url" placeholder="https://www.facebook.com/...">
+
+            <div class="modal-footer">
+                <button type="button" class="cancel-btn" onclick="document.getElementById('createEventModal').classList.remove('open')">Cancel</button>
+                <button type="submit" class="club-btn">Create Event</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+{% if is_member %}
+<div class="modal-overlay" id="leaveClubModal">
+    <div class="modal">
+        <h2>Leave {{ club.name }}?</h2>
+        <p style="color:#666;font-size:0.95rem;margin-bottom:20px;">You'll lose access to member-only content and discussions. You can rejoin at any time.</p>
+        <form method="post" action="{% url 'leave_club' club.slug %}">
+            {% csrf_token %}
+            <div class="modal-footer">
+                <button type="button" class="cancel-btn" onclick="document.getElementById('leaveClubModal').classList.remove('open')">Cancel</button>
+                <button type="submit" class="club-btn" style="background:#c0392b;border-color:#c0392b;">Leave Club</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+{% include 'main/chat_widget.html' %}
+<script>
+    const locations = [
+    "Alderman Library","Bavaro Hall","Brooks Hall","Bryan Hall","Cabell Hall",
+    "Campbell Hall","Clark Hall","Clemons Library","Cocke Hall","Dell 1","Dell 2",
+    "Garrett Hall","Gibson Hall","Gilmer Hall","Halsey Hall","Hotel C (Physics)",
+    "Kerchof Hall","Madison Hall","McLeod Hall","Memorial Gymnasium","Minor Hall",
+    "Monroe Hall","Newcomb Hall","Nau Hall","Observatory Hill Dining","Olsson Hall",
+    "O'Hill Commons","Pavilion I–X (The Lawn)","The Rotunda","Rice Hall",
+    "Robertson Hall","Ruffner Hall","Slaughter Recreation Center","Shannon Library",
+    "The Corner","Thornton Hall","University Hall","Warner Hall",
+    "Withers-Brown Hall","John Paul Jones Arena","Scott Stadium","Virtual / Online","Other"
+    ];
+    
+    const modalSearchInput = document.getElementById('modalLocationSearch');
+    const modalLocDropdown = document.getElementById('modalLocationDropdown');
+    const modalHiddenLoc = document.getElementById('modal_id_location');
+
+    function syncModalLocation() {
+        if (modalSearchInput && modalHiddenLoc && !modalHiddenLoc.value && modalSearchInput.value.trim()) {
+            modalHiddenLoc.value = modalSearchInput.value.trim();
+        }
+    }
+
+    function renderModalLocDropdown(filter) {
+        const filtered = locations.filter(loc =>
+            loc.toLowerCase().includes(filter.toLowerCase())
+        );
+
+        modalLocDropdown.innerHTML = '';
+
+        if (filtered.length === 0) {
+            modalLocDropdown.innerHTML = '<div class="no-results">No venues found</div>';
+        } else {
+            filtered.forEach(loc => {
+                const div = document.createElement('div');
+                div.className = 'location-option';
+                div.textContent = loc;
+
+                div.addEventListener('click', () => {
+                    modalSearchInput.value = loc;
+                    modalHiddenLoc.value = loc;
+                    modalLocDropdown.classList.remove('open');
+                });
+
+                modalLocDropdown.appendChild(div);
+            });
+        }
+
+        modalLocDropdown.classList.add('open');
+    }
+
+    if(modalSearchInput){
+        modalSearchInput.addEventListener('input', () => renderModalLocDropdown(modalSearchInput.value));
+        modalSearchInput.addEventListener('focus', () => renderModalLocDropdown(modalSearchInput.value));
+
+        document.addEventListener('click', function(e) {
+            const wrapper = modalSearchInput.closest('.location-wrapper');
+            if (wrapper && !wrapper.contains(e.target)) {
+                modalLocDropdown.classList.remove('open');
+            }    
+        });
+    }
+    
+</script>
+</body>
+</html>

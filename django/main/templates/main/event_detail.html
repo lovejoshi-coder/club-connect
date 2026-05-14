@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ event.title }} – HoosLinked</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Helvetica, Arial, sans-serif; background: #f4f5f7; color: #232D4B; min-height: 100vh; }
+
+        /* ── Hero ── */
+        .hero { position: relative; height: 260px; background: #1a2744; display: flex; align-items: flex-end; }
+        .hero-img { position: absolute; inset: 0; object-fit: cover; width: 100%; height: 100%; }
+        .hero-gradient { position: absolute; inset: 0; background: linear-gradient(to top, rgba(26,39,68,0.95) 0%, rgba(26,39,68,0.3) 60%, transparent 100%); }
+        .hero-content { position: relative; z-index: 1; padding: 1.5rem 2rem; width: 100%; }
+        .hero-badge { display: inline-block; background: #E57200; color: #fff; font-size: 11px; font-weight: bold; padding: 3px 10px; border-radius: 99px; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.05em; }
+        .hero-title { font-size: 26px; font-weight: bold; color: #fff; margin-bottom: 4px; }
+        .hero-club { font-size: 13px; color: #8fa0be; }
+
+        /* ── Layout ── */
+        .content { max-width: 960px; margin: 0 auto; padding: 1.5rem; display: grid; grid-template-columns: 1fr 300px; gap: 1.5rem; }
+        .main-col { display: flex; flex-direction: column; gap: 1rem; }
+        .side-col { display: flex; flex-direction: column; gap: 1rem; }
+
+        /* ── Cards ── */
+        .card { background: #fff; border-radius: 12px; border: 1px solid #e0e0e0; padding: 1.25rem; }
+        .card-title { font-size: 12px; font-weight: bold; color: #aaa; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 12px; }
+
+        /* ── Meta rows ── */
+        .meta-row { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 12px; }
+        .meta-row:last-child { margin-bottom: 0; }
+        .meta-icon { width: 32px; height: 32px; background: #f4f5f7; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .meta-label { font-size: 11px; color: #888; margin-bottom: 2px; }
+        .meta-value { font-size: 13px; font-weight: bold; color: #232D4B; }
+        .meta-sub { font-size: 11px; color: #E57200; margin-top: 3px; }
+        .meta-sub a { color: #E57200; text-decoration: none; }
+        .meta-sub a:hover { text-decoration: underline; }
+
+        /* ── Description ── */
+        .desc { font-size: 14px; color: #555; line-height: 1.7; }
+
+        /* ── RSVP card ── */
+        .rsvp-card { background: #fff; border-radius: 12px; border: 1px solid #e0e0e0; padding: 1.25rem; text-align: center; }
+        .rsvp-count { font-size: 28px; font-weight: bold; color: #E57200; }
+        .rsvp-label { font-size: 12px; color: #888; margin-bottom: 0.5rem; }
+        .capacity-bar { height: 6px; background: #f0f0f0; border-radius: 99px; margin: 8px 0 4px; overflow: hidden; }
+        .capacity-fill { height: 100%; background: #E57200; border-radius: 99px; }
+        .capacity-text { font-size: 11px; color: #888; margin-bottom: 1rem; }
+        .divider { border: none; border-top: 1px solid #f0f0f0; margin: 1rem 0; }
+        .btn-orange { width: 100%; padding: 11px; background: #E57200; color: #fff; border: none; border-radius: 8px; font-size: 14px; font-weight: bold; cursor: pointer; transition: background 0.15s; }
+        .btn-orange:hover { background: #c96200; }
+        .btn-rsvped { background: #fff; color: #E57200; border: 2px solid #E57200; }
+        .btn-rsvped:hover { background: #fff7f0; }
+        .share-row { display: flex; gap: 6px; margin-top: 8px; }
+        .share-btn { flex: 1; padding: 8px; background: #f4f5f7; border: none; border-radius: 6px; font-size: 12px; font-weight: bold; color: #232D4B; cursor: pointer; transition: background 0.15s; }
+        .share-btn:hover { background: #e8e9eb; }
+
+        /* ── Attendees ── */
+        .attendee-search { width: 100%; padding: 8px 12px; border: 1px solid #e0e0e0; border-radius: 6px; font-size: 13px; font-family: inherit; margin-bottom: 10px; color: #232D4B; }
+        .attendee-search:focus { outline: none; border-color: #E57200; }
+        .attendee-item { display: flex; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px solid #f0f0f0; }
+        .attendee-item:last-child { border-bottom: none; }
+        .av { width: 28px; height: 28px; border-radius: 50%; background: #232D4B; color: #fff; font-size: 10px; font-weight: bold; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .att-name { font-size: 12px; font-weight: bold; color: #232D4B; }
+        .att-school { font-size: 11px; color: #888; }
+        .login-prompt { font-size: 13px; color: #888; font-style: italic; text-align: center; padding: 1rem; background: #f4f5f7; border-radius: 6px; }
+
+        /* ── More events ── */
+        .more-event-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #f0f0f0; text-decoration: none; }
+        .more-event-item:last-child { border-bottom: none; }
+        .more-event-name { font-size: 13px; font-weight: bold; color: #232D4B; }
+        .more-event-location { font-size: 11px; color: #888; }
+        .more-event-date { font-size: 11px; color: #E57200; font-weight: bold; white-space: nowrap; margin-left: 8px; }
+
+        .back { font-size: 12px; color: #888; text-decoration: none; display: block; padding: 0.75rem 2rem; background: #f4f5f7; }
+        .back:hover { color: #232D4B; }
+    </style>
+</head>
+
+<body>
+
+{% include 'main/navbar.html' %}
+
+<a href="{% url 'events' %}" class="back">← Back to Events</a>
+
+<!-- ── Hero ── -->
+<div class="hero">
+    {% if event.image %}
+    <img src="{{ event.image.url }}" alt="{{ event.title }}" class="hero-img">
+    {% endif %}
+    <div class="hero-gradient"></div>
+    <div class="hero-content">
+        {% if event.category %}
+        <div class="hero-badge">{{ event.get_category_display }}</div>
+        {% endif %}
+        <div class="hero-title">{{ event.title }}</div>
+        <div class="hero-club">{{ event.club.name }}</div>
+    </div>
+</div>
+
+<div class="content">
+    <!-- ── Main column ── -->
+    <div class="main-col">
+
+        <div class="card">
+            <div class="card-title">Event Details</div>
+
+            <div class="meta-row">
+                <div class="meta-icon">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#E57200" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                </div>
+                <div>
+                    <div class="meta-label">Date</div>
+                    <div class="meta-value">
+                        {{ event.date|date:"F j, Y" }}
+                        {% if event.end_date %} – {{ event.end_date|date:"F j, Y" }}{% endif %}
+                    </div>
+                    <div class="meta-sub">
+                        <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&text={{ event.title|urlencode }}&dates={{ event.date|date:'Ymd' }}/{{ event.date|date:'Ymd' }}&details={{ event.description|urlencode }}&location={{ event.location|urlencode }}" target="_blank">+ Add to Google Calendar</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="meta-row">
+                <div class="meta-icon">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#E57200" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                </div>
+                <div>
+                    <div class="meta-label">Time</div>
+                    <div class="meta-value">
+                        {% if event.start_time %}{{ event.start_time|time:"g:i A" }}{% endif %}
+                        {% if event.end_time %} – {{ event.end_time|time:"g:i A" }}{% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="meta-row">
+                <div class="meta-icon">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#E57200" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                </div>
+                <div>
+                    <div class="meta-label">Location</div>
+                    <div class="meta-value">{{ event.location }}</div>
+                    <div class="meta-sub">
+                        <a href="https://maps.google.com/?q={{ event.location|urlencode }}, Charlottesville VA" target="_blank">View on map</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="meta-row">
+                <div class="meta-icon">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#E57200" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                </div>
+                <div>
+                    <div class="meta-label">Hosted by</div>
+                    <div class="meta-value">{{ event.club.name }}</div>
+                </div>
+            </div>
+
+            {% if event.tags_list %}
+            <div class="meta-row">
+                <div class="meta-icon">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#E57200" stroke-width="2"><path d="M9.568 3H5.25A2.25 2.25 0 0 0 3 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 0 0 5.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 0 0 9.568 3Z"/><path d="M6 6h.008v.008H6V6Z"/></svg>
+                </div>
+                <div>
+                    <div class="meta-label">Tags</div>
+                    <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;">
+                        {% for tag in event.tags_list %}
+                        <span style="font-size:11px;background:#232D4B;color:#fff;border-radius:99px;padding:2px 8px;font-weight:bold;">{{ tag }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+            </div>
+
+        {% if event.description %}
+        <div class="card">
+            <div class="card-title">About this event</div>
+            <div class="desc">{{ event.description }}</div>
+        </div>
+        {% endif %}
+
+        <!-- More from this club -->
+        {% with other_events=event.club.events.all %}
+        {% if other_events.count > 1 %}
+        <div class="card">
+            <div class="card-title">More from {{ event.club.name }}</div>
+            {% for e in other_events %}
+                {% if e.id != event.id %}
+                <a href="{% url 'event_detail' e.id %}" class="more-event-item" style="text-decoration:none;">
+                    <div>
+                        <div class="more-event-name">{{ e.title }}</div>
+                        <div class="more-event-location">{{ e.location }}</div>
+                    </div>
+                    <div class="more-event-date">{{ e.date|date:"M d" }}</div>
+                </a>
+                {% endif %}
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+
+    </div>
+
+    <!-- ── Side column ── -->
+    <div class="side-col">
+
+        <div class="rsvp-card">
+            <div class="rsvp-count">{{ event.rsvps.count }}</div>
+            <div class="rsvp-label">people going</div>
+            <hr class="divider">
+            {% if user.is_authenticated %}
+            <form method="post" action="{% url 'rsvp_event' event.id %}">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{% url 'event_detail' event.id %}">
+                {% if is_rsvped %}
+                <button type="submit" class="btn-orange btn-rsvped">Cancel RSVP</button>
+                {% else %}
+                <button type="submit" class="btn-orange">RSVP Now</button>
+                {% endif %}
+            </form>
+            {% else %}
+            <a href="{% url 'login' %}" class="btn-orange" style="display:block; text-decoration:none;">Login to RSVP</a>
+            {% endif %}
+            <div class="share-row" style="display:grid; grid-template-columns: 1fr 1fr; gap:6px; margin-top:8px;">
+                <button class="share-btn" onclick="navigator.clipboard.writeText(window.location.href); this.textContent='Copied!'">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle; margin-right:4px;"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                    Copy Link
+                </button>
+                <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&text={{ event.title|urlencode }}&dates={{ event.date|date:'Ymd' }}/{{ event.date|date:'Ymd' }}&location={{ event.location|urlencode }}" target="_blank" class="share-btn" style="text-decoration:none; text-align:center; display:block;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle; margin-right:4px;"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                    Calendar
+                </a>
+                {% if event.facebook_url %}
+                <a href="{{ event.facebook_url }}" target="_blank" rel="noopener noreferrer"
+                    class="share-btn"
+                    style="text-decoration:none; display:flex; align-items:center; justify-content:center; gap:6px;">
+
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M15 3h3V0h-3a6 6 0 0 0-6 6v3H6v3h3v9h3v-9h3l1-3h-4V6a1 1 0 0 1 1-1z"/>
+                    </svg>
+                    Share on Facebook
+                </a>
+                {% endif %}
+                {% if event.instagram_url %}
+                <a href="{{ event.instagram_url }}" target="_blank" rel="noopener noreferrer"
+                    class="share-btn"
+                    style="text-decoration:none; display:flex; align-items:center; justify-content:center; gap:6px;">
+
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="18" height="18" rx="5"></rect>
+                        <circle cx="12" cy="12" r="4"></circle>
+                        <circle cx="17.5" cy="6.5" r="1"></circle>
+                    </svg>
+                    Share on Instagram
+                </a>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">Attendees ({{ event.rsvps.count }})</div>
+            {% if user.is_authenticated %}
+            <input type="text" placeholder="Search attendees..." class="attendee-search" id="attendeeSearch" oninput="filterAttendees(this.value)">
+            <div id="attendeeList">
+            {% for attendee in attendees %}
+            <div class="attendee-item" data-name="{{ attendee.first_name|lower }} {{ attendee.last_name|lower }}">
+                <div class="av" style="background: {% cycle '#232D4B' '#E57200' '#1D9E75' '#534AB7' %};">
+                    {{ attendee.first_name|first }}{{ attendee.last_name|first }}
+                </div>
+                <div>
+                    <div class="att-name">{{ attendee.first_name }} {{ attendee.last_name }}</div>
+                    {% if attendee.school %}
+                    <div class="att-school">{{ attendee.get_school_display }}</div>
+                    {% endif %}
+                </div>
+            </div>
+            {% empty %}
+            <div style="font-size:13px;color:#aaa;font-style:italic;padding:0.5rem;">No attendees yet.</div>
+            {% endfor %}
+            </div>
+            <div id="attendeeNoResults" style="display:none;font-size:13px;color:#aaa;font-style:italic;padding:0.5rem;">No attendees found.</div>
+            {% else %}
+            <div class="login-prompt">Sign in to see who's attending.</div>
+            {% endif %}
+        </div>
+
+    </div>
+</div>
+
+<script>
+    document.addEventListener('click', function(e) {
+        const navIcon = document.getElementById('navIcon');
+        const dropdown = document.getElementById('execDropdown');
+        if (!navIcon.contains(e.target)) dropdown.style.display = 'none';
+    });
+
+    function filterAttendees(q) {
+    const query = q.toLowerCase();
+    const items = document.querySelectorAll('#attendeeList .attendee-item');
+    let visible = 0;
+    items.forEach(item => {
+        const match = item.dataset.name.includes(query);
+        item.style.display = match ? '' : 'none';
+        if (match) visible++;
+    });
+    document.getElementById('attendeeNoResults').style.display = (visible === 0 && items.length > 0) ? 'block' : 'none';
+}
+
+</script>
+
+{% include 'main/chat_widget.html' %}
+</body>
+</html>

@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Event – {{ club.name }}</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Helvetica, Arial, sans-serif; background: #f4f5f7; color: #232D4B; display: flex; min-height: 100vh; flex-direction: column; }
+        .shell { display: flex; flex: 1; }
+        .sidebar { width: 210px; background: #232D4B; display: flex; flex-direction: column; flex-shrink: 0; min-height: 100vh; }
+        .club-switcher { padding: 0.75rem 1.25rem; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .club-name-label { color: #fff; font-size: 12px; font-weight: bold; padding: 8px 10px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); border-radius: 6px; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .nav-item { display: flex; align-items: center; gap: 10px; padding: 11px 1.25rem; color: #8fa0be; font-size: 13px; text-decoration: none; border-left: 3px solid transparent; transition: all 0.15s; }
+        .nav-item:hover { color: #fff; background: rgba(255,255,255,0.05); }
+        .nav-item.active { color: #fff; background: rgba(255,255,255,0.08); border-left-color: #E57200; }
+        .sidebar-footer { margin-top: auto; padding: 1rem 1.25rem; border-top: 1px solid rgba(255,255,255,0.1); }
+        .sidebar-footer a { color: #8fa0be; font-size: 12px; text-decoration: none; display: flex; align-items: center; gap: 10px; }
+        .sidebar-footer a:hover { color: #fff; }
+        .main { flex: 1; display: flex; flex-direction: column; }
+        .topbar { background: #fff; padding: 0 1.5rem; height: 52px; display: flex; align-items: center; border-bottom: 1px solid #e0e0e0; }
+        .topbar h1 { font-size: 15px; font-weight: bold; color: #232D4B; }
+        .body { padding: 1.5rem; }
+        .form-card { background: #fff; border-radius: 12px; border: 1px solid #e0e0e0; padding: 2rem; max-width: 600px; }
+        .form-group { margin-bottom: 1.25rem; }
+        .form-group label { display: block; font-size: 12px; font-weight: bold; color: #232D4B; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; }
+        .form-group input[type="text"],
+        .form-group input[type="date"],
+        .form-group input[type="url"],
+        .form-group textarea,
+        .form-group select { width: 100%; padding: 10px 12px; border: 1px solid #e0e0e0; border-radius: 6px; font-size: 14px; font-family: inherit; color: #232D4B; background: #fff; transition: border-color 0.15s; }
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus { outline: none; border-color: #E57200; }
+        .form-group textarea { resize: vertical; min-height: 100px; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.25rem; }
+        .section-divider { font-size: 11px; font-weight: bold; color: #aaa; text-transform: uppercase; letter-spacing: 0.08em; margin: 1.5rem 0 1rem; padding-bottom: 6px; border-bottom: 1px solid #f0f0f0; }
+        .location-wrapper { position: relative; }
+        .location-search { width: 100%; padding: 10px 12px; border: 1px solid #e0e0e0; border-radius: 6px; font-size: 14px; font-family: inherit; color: #232D4B; }
+        .location-search:focus { outline: none; border-color: #E57200; }
+        .location-dropdown { display: none; position: absolute; top: calc(100% + 4px); left: 0; right: 0; background: #fff; border: 1px solid #e0e0e0; border-radius: 6px; max-height: 220px; overflow-y: auto; z-index: 50; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+        .location-dropdown.open { display: block; }
+        .location-option { padding: 9px 12px; font-size: 13px; color: #232D4B; cursor: pointer; border-bottom: 1px solid #f0f0f0; }
+        .location-option:last-child { border-bottom: none; }
+        .location-option:hover { background: #f4f5f7; }
+        .no-results { padding: 9px 12px; font-size: 13px; color: #aaa; font-style: italic; }
+        .form-actions { margin-top: 1.5rem; display: flex; gap: 0.75rem; }
+        .btn-orange { display: inline-block; padding: 10px 24px; border-radius: 6px; font-size: 14px; font-weight: bold; background: #E57200; color: #fff; border: none; cursor: pointer; transition: background 0.15s; }
+        .btn-orange:hover { background: #c96200; }
+        .btn-cancel { display: inline-block; padding: 10px 24px; border-radius: 6px; font-size: 14px; font-weight: bold; background: #fff; color: #232D4B; border: 1.5px solid #232D4B; text-decoration: none; transition: background 0.15s; }
+        .btn-cancel:hover { background: #f4f5f7; }
+    </style>
+</head>
+<body>
+
+{% include 'main/navbar.html' %}
+
+<div class="shell">
+    <aside class="sidebar">
+        <div class="club-switcher">
+            <span class="club-name-label">{{ club.name }}</span>
+        </div>
+        <a class="nav-item" href="{% url 'executive_club_page' club.slug %}">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+            Dashboard
+        </a>
+        <a class="nav-item active" href="{% url 'executive_club_events' club.slug %}">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            Events
+        </a>
+                <a class="nav-item" href="{% url 'executive_club_documents' club.slug %}">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" /></svg>
+            Documents
+        </a>
+<a class="nav-item" href="{% url 'executive_club_ads' club.slug %}">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7.5h1.5m-1.5 3h1.5m-7.5 3h7.5m-7.5 3h7.5m3-9h3.375c.621 0 1.125.504 1.125 1.125V18a2.25 2.25 0 0 1-2.25 2.25M16.5 7.5V18a2.25 2.25 0 0 0 2.25 2.25M16.5 7.5V4.875c0-.621-.504-1.125-1.125-1.125H4.125C3.504 3.75 3 4.254 3 4.875V18a2.25 2.25 0 0 0 2.25 2.25h13.5M6 7.5h3v3H6v-3Z"/></svg>
+            Ads
+        </a>
+        <div class="sidebar-footer">
+            <a href="{% url 'logout' %}">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                Sign out
+            </a>
+        </div>
+    </aside>
+
+    <div class="main">
+        <div class="topbar">
+            <h1>Edit Event — {{ event.title }}</h1>
+        </div>
+
+        <div class="body">
+            <div class="form-card">
+                <form method="post" id="eventForm" enctype = "multipart/form-data">
+                    {% csrf_token %}
+
+                    <div class="form-group">
+                        <label for="id_title">Title</label>
+                        <input type="text" name="title" id="id_title" value="{{ event.title }}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="id_description">Description</label>
+                        <textarea name="description" id="id_description">{{ event.description }}</textarea>
+                    </div>
+                    <div class="section-divider">Dates</div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Start Date</label>
+                            <input type="date" name="date" id="id_date" value="{{ event.date|date:'Y-m-d' }}" required
+                                   onclick="this.showPicker()" style="cursor:pointer;">
+                        </div>
+                        <div class="form-group">
+                            <label>End Date <span style="font-weight:normal; color:#aaa;">(optional)</span></label>
+                            <input type="date" name="end_date" id="id_end_date" value="{{ event.end_date|date:'Y-m-d' }}"
+                                   onclick="this.showPicker()" style="cursor:pointer;">
+                        </div>
+                    </div>
+
+                    <div class="section-divider">Times</div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Start Time</label>
+                            <div style="position:relative;">
+                                <input type="text" id="startTimeDisplay" placeholder="e.g. 2:00 PM"
+                                       value="{{ event.start_time|time:'g:i A' }}"
+                                       style="width:100%; padding:10px 12px; border:1px solid #e0e0e0; border-radius:6px; font-size:14px; font-family:inherit; color:#232D4B; background:#fff;">
+                                <input type="hidden" name="start_time" id="id_start_time" value="{{ event.start_time|time:'H:i:s' }}">
+                                <div id="startTimePicker" style="display:none; position:absolute; top:calc(100% + 8px); left:0; background:#fff; border:1px solid #e0e0e0; border-radius:12px; box-shadow:0 8px 24px rgba(0,0,0,0.12); z-index:200; padding:1.25rem; width:260px;">
+                                    <div style="display:flex; align-items:center; justify-content:center; user-select:none;">
+                                        <div style="display:flex; flex-direction:column; align-items:center; width:60px;">
+                                            <button type="button" onclick="changeHour('start',1)" style="background:none;border:none;cursor:pointer;color:#232D4B;font-size:20px;padding:4px;">▲</button>
+                                            <div id="startHourDisplay" style="font-size:32px;font-weight:bold;color:#232D4B;width:60px;text-align:center;">12</div>
+                                            <button type="button" onclick="changeHour('start',-1)" style="background:none;border:none;cursor:pointer;color:#232D4B;font-size:20px;padding:4px;">▼</button>
+                                        </div>
+                                        <div style="font-size:32px;font-weight:bold;color:#232D4B;padding:0 4px;">:</div>
+                                        <div style="display:flex; flex-direction:column; align-items:center; width:60px;">
+                                            <button type="button" onclick="changeMin('start',1)" style="background:none;border:none;cursor:pointer;color:#232D4B;font-size:20px;padding:4px;">▲</button>
+                                            <div id="startMinDisplay" style="font-size:32px;font-weight:bold;color:#232D4B;width:60px;text-align:center;">00</div>
+                                            <button type="button" onclick="changeMin('start',-1)" style="background:none;border:none;cursor:pointer;color:#232D4B;font-size:20px;padding:4px;">▼</button>
+                                        </div>
+                                        <div style="display:flex; flex-direction:column; align-items:center; width:60px; margin-left:8px;">
+                                            <button type="button" onclick="toggleAmPm('start')" style="background:none;border:none;cursor:pointer;color:#232D4B;font-size:20px;padding:4px;">▲</button>
+                                            <div id="startAmpmDisplay" style="font-size:24px;font-weight:bold;color:#E57200;width:60px;text-align:center;">AM</div>
+                                            <button type="button" onclick="toggleAmPm('start')" style="background:none;border:none;cursor:pointer;color:#232D4B;font-size:20px;padding:4px;">▼</button>
+                                        </div>
+                                    </div>
+                                    <button type="button" onclick="confirmTime('start')" style="margin-top:1rem;width:100%;padding:9px;background:#E57200;color:#fff;border:none;border-radius:6px;font-size:14px;font-weight:bold;cursor:pointer;">Set Time</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>End Time <span style="font-weight:normal; color:#aaa;">(optional)</span></label>
+                            <div style="position:relative;">
+                                <input type="text" id="endTimeDisplay" placeholder="e.g. 4:00 PM"
+                                       value="{{ event.end_time|time:'g:i A' }}"
+                                       style="width:100%; padding:10px 12px; border:1px solid #e0e0e0; border-radius:6px; font-size:14px; font-family:inherit; color:#232D4B; background:#fff;">
+                                <input type="hidden" name="end_time" id="id_end_time" value="{{ event.end_time|time:'H:i:s' }}">
+                                <div id="endTimePicker" style="display:none; position:absolute; top:calc(100% + 8px); left:0; background:#fff; border:1px solid #e0e0e0; border-radius:12px; box-shadow:0 8px 24px rgba(0,0,0,0.12); z-index:200; padding:1.25rem; width:260px;">
+                                    <div style="display:flex; align-items:center; justify-content:center; user-select:none;">
+                                        <div style="display:flex; flex-direction:column; align-items:center; width:60px;">
+                                            <button type="button" onclick="changeHour('end',1)" style="background:none;border:none;cursor:pointer;color:#232D4B;font-size:20px;padding:4px;">▲</button>
+                                            <div id="endHourDisplay" style="font-size:32px;font-weight:bold;color:#232D4B;width:60px;text-align:center;">12</div>
+                                            <button type="button" onclick="changeHour('end',-1)" style="background:none;border:none;cursor:pointer;color:#232D4B;font-size:20px;padding:4px;">▼</button>
+                                        </div>
+                                        <div style="font-size:32px;font-weight:bold;color:#232D4B;padding:0 4px;">:</div>
+                                        <div style="display:flex; flex-direction:column; align-items:center; width:60px;">
+                                            <button type="button" onclick="changeMin('end',1)" style="background:none;border:none;cursor:pointer;color:#232D4B;font-size:20px;padding:4px;">▲</button>
+                                            <div id="endMinDisplay" style="font-size:32px;font-weight:bold;color:#232D4B;width:60px;text-align:center;">00</div>
+                                            <button type="button" onclick="changeMin('end',-1)" style="background:none;border:none;cursor:pointer;color:#232D4B;font-size:20px;padding:4px;">▼</button>
+                                        </div>
+                                        <div style="display:flex; flex-direction:column; align-items:center; width:60px; margin-left:8px;">
+                                            <button type="button" onclick="toggleAmPm('end')" style="background:none;border:none;cursor:pointer;color:#232D4B;font-size:20px;padding:4px;">▲</button>
+                                            <div id="endAmpmDisplay" style="font-size:24px;font-weight:bold;color:#E57200;width:60px;text-align:center;">AM</div>
+                                            <button type="button" onclick="toggleAmPm('end')" style="background:none;border:none;cursor:pointer;color:#232D4B;font-size:20px;padding:4px;">▼</button>
+                                        </div>
+                                    </div>
+                                    <button type="button" onclick="confirmTime('end')" style="margin-top:1rem;width:100%;padding:9px;background:#E57200;color:#fff;border:none;border-radius:6px;font-size:14px;font-weight:bold;cursor:pointer;">Set Time</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="section-divider">Details</div>
+
+                    <div class="form-group">
+                        <label>Location</label>
+                        <div class="location-wrapper">
+                            <input type="text" class="location-search" id="locationSearch"
+                                   placeholder="Search UVA venues..."
+                                   value="{{ event.location }}"
+                                   autocomplete="off">
+                            <div class="location-dropdown" id="locationDropdown"></div>
+                        </div>
+                        <input type="hidden" name="location" id="id_location" value="{{ event.location }}">
+                    </div>
+                    <div class="form-group">
+                        <label>Tags <span style="font-weight:normal;color:#aaa;">(optional)</span></label>
+                        <div style="position:relative;">
+                            <input type="text" id="tagInput" placeholder="e.g. social, engineering, networking"
+                                   style="width:100%;padding:10px 12px;border:1px solid #e0e0e0;border-radius:6px;font-size:14px;font-family:inherit;color:#232D4B;"
+                                   autocomplete="off"
+                                   oninput="onTagInput(this.value)"
+                                   onfocus="onTagInput(this.value)"
+                                   onblur="setTimeout(()=>document.getElementById('tagDropdown').style.display='none',150)">
+                            <div id="tagDropdown" style="display:none;position:absolute;top:calc(100% + 4px);left:0;right:0;background:#fff;border:1px solid #e0e0e0;border-radius:6px;box-shadow:0 4px 12px rgba(0,0,0,0.08);z-index:50;overflow:hidden;"></div>
+                        </div>
+                        <input type="hidden" name="tags" id="id_tags" value="{{ event.tags|default:'' }}">
+                        <div id="tagPills" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;"></div>
+                    </div>
+                    <div class="form-group">
+                        <label>Instagram Post <span style="font-weight:normal;color:#aaa;">(optional)</span></label>
+                        <input type="url"
+                            name="instagram_url"
+                            id="id_instagram_url"
+                            value="{{ event.instagram_url|default_if_none:'' }}"
+                            placeholder="https://www.instagram.com/p/...">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Facebook Post<span style="font-weight:normal;color:#aaa;">(optional)</span></label>
+                        <input type="url"
+                                name="facebook_url"
+                                id="id_facebook_url"
+                                value="{{ event.facebook_url|default_if_none:'' }}"
+                                placeholder="https://www.facebook.com/...">
+                    </div>
+                    <div class="form-group">
+                        <label>Event Image <span style="font-weight:normal; color:#aaa;">(optional)</span></label>
+                        {% if event.image %}
+                        <div style="margin-bottom:8px;">
+                            <img src="{{ event.image.url }}" alt="Current image" style="width:100%; max-height:150px; object-fit:cover; border-radius:6px; border:1px solid #e0e0e0;">
+                            <div style="font-size:11px; color:#888; margin-top:4px;">Current image — upload a new one to replace it</div>
+                        </div>
+                        {% endif %}
+                        <input type="file" name="image" id="id_image" accept="image/*"
+                               style="width:100%; padding:10px 12px; border:1px solid #e0e0e0; border-radius:6px; font-size:14px; font-family:inherit; color:#232D4B; background:#fff;">
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn-orange">Save Changes</button>
+                        <a href="{% url 'executive_club_events' club.slug %}" class="btn-cancel">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('click', function(e) {
+    });
+
+    // ── Shared time picker logic ──
+    const timeState = {
+        start: { hour: 12, min: 0, ampm: 'AM' },
+        end:   { hour: 12, min: 0, ampm: 'AM' }
+    };
+
+    function renderTimePicker(id) {
+        const s = timeState[id];
+        document.getElementById(id+'HourDisplay').textContent = String(s.hour).padStart(2,'0');
+        document.getElementById(id+'MinDisplay').textContent = String(s.min).padStart(2,'0');
+        document.getElementById(id+'AmpmDisplay').textContent = s.ampm;
+    }
+
+    function changeHour(id, d) {
+        timeState[id].hour = ((timeState[id].hour - 1 + d + 12) % 12) + 1;
+        renderTimePicker(id);
+    }
+    function changeMin(id, d) {
+        timeState[id].min = (timeState[id].min + d + 60) % 60;
+        renderTimePicker(id);
+    }
+    function toggleAmPm(id) {
+        timeState[id].ampm = timeState[id].ampm === 'AM' ? 'PM' : 'AM';
+        renderTimePicker(id);
+    }
+    function confirmTime(id) {
+        const s = timeState[id];
+        let h24 = s.hour;
+        if (s.ampm === 'PM' && h24 !== 12) h24 += 12;
+        if (s.ampm === 'AM' && h24 === 12) h24 = 0;
+        const val = String(h24).padStart(2,'0') + ':' + String(s.min).padStart(2,'0') + ':00';
+        const display = String(s.hour).padStart(2,'0') + ':' + String(s.min).padStart(2,'0') + ' ' + s.ampm;
+        document.getElementById('id_' + id + '_time').value = val;
+        document.getElementById(id + 'TimeDisplay').value = display;
+        document.getElementById(id + 'TimePicker').style.display = 'none';
+    }
+
+    ['start', 'end'].forEach(id => {
+        renderTimePicker(id);
+        const display = document.getElementById(id + 'TimeDisplay');
+        const picker = document.getElementById(id + 'TimePicker');
+
+        display.addEventListener('click', (e) => {
+            e.stopPropagation();
+            picker.style.display = picker.style.display === 'none' ? 'block' : 'none';
+        });
+        display.addEventListener('input', () => {
+            const raw = display.value.trim();
+            const match = raw.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)?$/i);
+            if (match) {
+                const h = parseInt(match[1]);
+                const m = parseInt(match[2]);
+                const ap = match[3] ? match[3].toUpperCase() : timeState[id].ampm;
+                if (h >= 1 && h <= 12 && m >= 0 && m <= 59) {
+                    timeState[id].hour = h;
+                    timeState[id].min = m;
+                    timeState[id].ampm = ap;
+                    renderTimePicker(id);
+                    let h24 = h;
+                    if (ap === 'PM' && h24 !== 12) h24 += 12;
+                    if (ap === 'AM' && h24 === 12) h24 = 0;
+                    document.getElementById('id_' + id + '_time').value = String(h24).padStart(2,'0') + ':' + String(m).padStart(2,'0') + ':00';
+                }
+            }
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!picker.contains(e.target) && e.target !== display) {
+                picker.style.display = 'none';
+            }
+        });
+    });
+
+    // Pre-fill start time
+    (function() {
+        const raw = document.getElementById('startTimeDisplay').value.trim();
+        const match = raw.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)?$/i);
+        if (match) {
+            timeState.start.hour = parseInt(match[1]);
+            timeState.start.min = parseInt(match[2]);
+            timeState.start.ampm = match[3] ? match[3].toUpperCase() : 'AM';
+            renderTimePicker('start');
+        }
+    })();
+
+    // Pre-fill end time
+    (function() {
+        const raw = document.getElementById('endTimeDisplay').value.trim();
+        const match = raw.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)?$/i);
+        if (match) {
+            timeState.end.hour = parseInt(match[1]);
+            timeState.end.min = parseInt(match[2]);
+            timeState.end.ampm = match[3] ? match[3].toUpperCase() : 'AM';
+            renderTimePicker('end');
+        }
+    })();
+
+    // ── Location search ──
+    const locations = [
+        "Alderman Library","Bavaro Hall","Brooks Hall","Bryan Hall","Cabell Hall",
+        "Campbell Hall","Clark Hall","Clemons Library","Cocke Hall","Dell 1","Dell 2",
+        "Garrett Hall","Gibson Hall","Gilmer Hall","Halsey Hall","Hotel C (Physics)",
+        "Kerchof Hall","Madison Hall","McLeod Hall","Memorial Gymnasium","Minor Hall",
+        "Monroe Hall","Newcomb Hall","Nau Hall","Observatory Hill Dining","Olsson Hall",
+        "O'Hill Commons","Pavilion I–X (The Lawn)","The Rotunda","Rice Hall",
+        "Robertson Hall","Ruffner Hall","Slaughter Recreation Center","Shannon Library",
+        "The Corner","Thornton Hall","University Hall","Warner Hall",
+        "Withers-Brown Hall","John Paul Jones Arena","Scott Stadium","Virtual / Online","Other"
+    ];
+
+    const searchInput = document.getElementById('locationSearch');
+    const locDropdown = document.getElementById('locationDropdown');
+    const hiddenLoc = document.getElementById('id_location');
+
+    function renderLocDropdown(filter) {
+        const filtered = locations.filter(l => l.toLowerCase().includes(filter.toLowerCase()));
+        locDropdown.innerHTML = '';
+        if (filtered.length === 0) {
+            locDropdown.innerHTML = '<div class="no-results">No venues found</div>';
+        } else {
+            filtered.forEach(loc => {
+                const div = document.createElement('div');
+                div.className = 'location-option';
+                div.textContent = loc;
+                div.addEventListener('click', () => {
+                    searchInput.value = loc;
+                    hiddenLoc.value = loc;
+                    locDropdown.classList.remove('open');
+                });
+                locDropdown.appendChild(div);
+            });
+        }
+        locDropdown.classList.add('open');
+    }
+
+    searchInput.addEventListener('input', () => renderLocDropdown(searchInput.value));
+    searchInput.addEventListener('focus', () => renderLocDropdown(searchInput.value));
+    document.addEventListener('click', function(e) {
+        const wrapper = document.querySelector('.location-wrapper');
+        if (!wrapper.contains(e.target)) locDropdown.classList.remove('open');
+    });
+
+    document.getElementById('eventForm').addEventListener('submit', function(e) {
+        confirmTime('start');
+        if (!hiddenLoc.value) {
+            e.preventDefault();
+            searchInput.style.borderColor = '#c0392b';
+            searchInput.focus();
+        }
+    });
+
+      // ── Tag input ──
+    const suggestedTags = ['Social', 'Academic', 'Professional', 'Cultural', 'Sports', 'Arts', 'Technology', 'Service', 'Networking', 'Workshop', 'Food', 'Music', 'Volunteering', 'Career'];
+    let currentTags = document.getElementById('id_tags').value
+        ? document.getElementById('id_tags').value.split(',').map(t => t.trim()).filter(Boolean)
+        : [];
+
+    function renderTagPills() {
+        const container = document.getElementById('tagPills');
+        container.innerHTML = currentTags.map(t =>
+            `<span style="display:inline-flex;align-items:center;gap:4px;background:#232D4B;color:#fff;border-radius:99px;padding:3px 10px;font-size:12px;">
+                ${t}
+                <button type="button" onclick="removeTag('${t}')" style="background:none;border:none;color:#fff;cursor:pointer;padding:0;font-size:14px;line-height:1;">×</button>
+            </span>`
+        ).join('');
+        document.getElementById('id_tags').value = currentTags.join(', ');
+    }
+
+    function addTag(tag) {
+        const t = tag.trim();
+        if (t && !currentTags.includes(t)) {
+            currentTags.push(t);
+            renderTagPills();
+        }
+        document.getElementById('tagInput').value = '';
+        document.getElementById('tagDropdown').style.display = 'none';
+    }
+
+    function removeTag(tag) {
+        currentTags = currentTags.filter(t => t !== tag);
+        renderTagPills();
+    }
+
+    function onTagInput(val) {
+        const q = val.toLowerCase().trim();
+        const dropdown = document.getElementById('tagDropdown');
+        const filtered = suggestedTags.filter(t => t.toLowerCase().includes(q) && !currentTags.includes(t));
+        if (filtered.length === 0 && !q) { dropdown.style.display = 'none'; return; }
+        dropdown.innerHTML = filtered.slice(0, 6).map(t =>
+            `<div onmousedown="addTag('${t}')" style="padding:9px 12px;font-size:13px;cursor:pointer;color:#232D4B;" onmouseover="this.style.background='#f4f5f7'" onmouseout="this.style.background=''">${t}</div>`
+        ).join('');
+        if (q && !suggestedTags.map(t => t.toLowerCase()).includes(q)) {
+            dropdown.innerHTML += `<div onmousedown="addTag('${val.trim()}')" style="padding:9px 12px;font-size:13px;cursor:pointer;color:#E57200;border-top:1px solid #f0f0f0;" onmouseover="this.style.background='#f4f5f7'" onmouseout="this.style.background=''">+ Add "${val.trim()}"</div>`;
+        }
+        dropdown.style.display = filtered.length > 0 || q ? 'block' : 'none';
+    }
+
+    document.getElementById('tagInput').addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') { e.preventDefault(); if (this.value.trim()) addTag(this.value); }
+        if (e.key === ',') { e.preventDefault(); if (this.value.trim()) addTag(this.value); }
+    });
+
+    renderTagPills();
+</script>
+
+{% include 'main/chat_widget.html' %}
+</body>
+</html>

@@ -1,0 +1,916 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% if is_own_profile %}My Profile{% else %}{{ profile_user.first_name }} {{ profile_user.last_name }}{% endif %}</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: Helvetica, Arial, sans-serif;
+    background-color: #f4f5f7;
+    color: #232D4B;
+}
+
+nav { background-color: #232D4B; padding: 0 40px; display: flex; align-items: center; justify-content: space-between; }
+nav .logo { color: #FFFFFF; font-size: 1.4rem; font-weight: bold; letter-spacing: 1px; }
+nav ul { list-style: none; display: flex; gap: 32px; }
+nav ul li a { color: #FFFFFF; text-decoration: none; font-size: 1rem; padding: 20px 0; display: block; border-bottom: 3px solid transparent; transition: border-color 0.2s; }
+nav ul li a:hover { border-bottom: 3px solid #E57200; }
+.nav-icon { position: relative; padding: 11px 0px; }
+.icon-btn { background: none; border: none; cursor: pointer; color: #FFFFFF; padding: 4px; display: flex; align-items: center; }
+.icon-btn svg { width: 28px; height: 28px; }
+.dropdown { display: none; position: absolute; right: 0; top: calc(100% + 8px); background: #FFFFFF; border: 1.5px solid #232D4B; border-radius: 6px; min-width: 130px; z-index: 100; overflow: hidden; }
+.dropdown a, .dropdown button { display: block; width: 100%; text-align: left; padding: 10px 16px; font-size: 0.95rem; color: #232D4B; text-decoration: none; background: none; border: none; cursor: pointer; font-family: inherit; }
+.dropdown a:hover, .dropdown button:hover { background-color: #f0f0f0; }
+.nav-icon.open .dropdown { display: block; }
+
+.ads-outer {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+}
+.ad-col {
+    width: 264px;
+    flex-shrink: 0;
+    display: flex;
+    padding-top: 40px;
+}
+.ad-col-left  { justify-content: flex-end;   padding-right: 64px; }
+.ad-col-right { justify-content: flex-start; padding-left:  64px; }
+.ad-col a img { width: 200px; height: auto; display: block; border-radius: 8px; }
+@media (max-width: 900px) { .ad-col { display: none; } }
+
+.page-content {
+    flex: 0 1 860px;
+    min-width: 0;
+    padding: 40px 0 60px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.profile-card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 28px 32px;
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+}
+
+.profile-card img {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid #232D4B;
+    flex-shrink: 0;
+}
+
+.profile-card-info {
+    flex: 1;
+}
+
+.profile-card-info h1 {
+    font-size: 1.7rem;
+    font-weight: bold;
+    color: #232D4B;
+    line-height: 1.2;
+}
+
+.profile-card-info .username-handle {
+    font-size: 0.95rem;
+    color: #888;
+    margin-top: 4px;
+}
+
+.profile-card-info .year-school {
+    font-size: 0.9rem;
+    color: #232D4B;
+    margin-top: 6px;
+}
+
+.profile-card-actions {
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 12px;
+}
+
+.btn-primary {
+    background-color: #E57200;
+    color: #FFFFFF;
+    border: none;
+    padding: 10px 22px;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    font-weight: bold;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.btn-primary:hover { background-color: #c86100; }
+
+.contact-link {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.9rem;
+    color: #232D4B;
+    cursor: pointer;
+    background: none;
+    border: none;
+    font-family: inherit;
+    padding: 0;
+}
+
+.contact-link:hover { text-decoration: underline; }
+.contact-link svg { width: 18px; height: 18px; flex-shrink: 0; }
+
+.details-card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 24px 32px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+}
+
+.details-card h2 {
+    font-size: 1.05rem;
+    font-weight: bold;
+    color: #232D4B;
+}
+
+.detail-row {
+    display: flex;
+    padding: 10px 0;
+    border-bottom: 1px solid #f0f0f0;
+    font-size: 0.95rem;
+}
+
+.detail-row:last-child { border-bottom: none; }
+.detail-label { font-weight: bold; color: #232D4B; width: 130px; flex-shrink: 0; }
+.detail-value { color: #444; }
+
+.tab-section {
+    background: #fff;
+    border-radius: 12px;
+    padding: 0 32px 28px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+}
+
+.tab-bar {
+    display: flex;
+    border-bottom: 2px solid #e0e0e0;
+    margin-bottom: 24px;
+}
+
+.tab-btn {
+    background: none;
+    border: none;
+    padding: 16px 28px;
+    font-size: 1rem;
+    font-family: inherit;
+    font-weight: bold;
+    color: #888;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -2px;
+}
+
+.tab-btn:hover { color: #232D4B; }
+.tab-btn.active { color: #232D4B; border-bottom: 3px solid #E57200; }
+
+.cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 16px;
+}
+
+/* Club cards */
+.club-card {
+    background-color: #f7f7f7;
+    border-radius: 10px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    display: flex;
+    flex-direction: column;
+    text-decoration: none;
+    color: inherit;
+    transition: transform 0.15s, box-shadow 0.15s, background-color 0.15s;
+    cursor: pointer;
+    overflow: visible;
+    position: relative;
+}
+
+.club-card:hover {
+    background-color: #eef0f5;
+    transform: translateY(-3px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.12);
+}
+
+.club-card-banner {
+    position: relative;
+    width: 100%;
+    height: 90px;
+    border-radius: 10px 10px 0 0;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.club-card-banner img { width: 100%; height: 100%; object-fit: cover; }
+
+.club-card-pfp-wrap { position: relative; height: 28px; flex-shrink: 0; }
+
+.club-card-pfp {
+    position: absolute;
+    left: 16px;
+    top: -28px;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid #fff;
+    background: #fff;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+}
+
+.club-card-body { padding: 8px 16px 16px; display: flex; flex-direction: column; flex: 1; }
+.club-card-body h3 { font-size: 1.15rem; color: #232D4B; margin-bottom: 6px; }
+.club-card-body p { font-size: 0.9rem; line-height: 1.5; color: #444; flex: 1; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; }
+.club-card-footer { display: flex; justify-content: space-between; align-items: center; margin-top: auto; padding-top: 10px; }
+.view-club-link { font-size: 0.85rem; font-weight: bold; color: #232D4B; }
+
+.club-role {
+    font-size: 0.75rem;
+    font-weight: bold;
+    background: #232D4B;
+    color: #fff;
+    padding: 3px 8px;
+    border-radius: 20px;
+}
+
+/* Event cards */
+.event-card {
+    background-color: #f7f7f7;
+    border-radius: 10px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    display: flex;
+    flex-direction: column;
+    text-decoration: none;
+    color: inherit;
+    transition: transform 0.15s, box-shadow 0.15s, background-color 0.15s;
+    cursor: pointer;
+    overflow: hidden;
+}
+
+.event-card:hover { background-color: #eef0f5; transform: translateY(-3px); box-shadow: 0 6px 16px rgba(0,0,0,0.12); }
+.event-card-banner { position: relative; width: 100%; height: 140px; overflow: hidden; flex-shrink: 0; }
+.event-card-banner img { width: 100%; height: 100%; object-fit: cover; }
+.event-category { position: absolute; top: 8px; left: 8px; background: #E57200; color: #fff; font-size: 10px; font-weight: bold; padding: 3px 8px; border-radius: 99px; text-transform: uppercase; letter-spacing: 0.05em; }
+.event-card-body { padding: 14px 16px 16px; display: flex; flex-direction: column; flex: 1; }
+.event-meta { font-size: 0.82rem; color: #E57200; font-weight: bold; margin-bottom: 5px; }
+.event-card-body h3 { font-size: 1.1rem; color: #232D4B; margin-bottom: 6px; }
+.event-card-body p { font-size: 0.9rem; line-height: 1.5; color: #444; flex: 1; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; }
+.event-card-footer { display: flex; justify-content: flex-end; margin-top: auto; padding-top: 10px; }
+.view-event-link { font-size: 0.85rem; font-weight: bold; color: #232D4B; }
+
+.modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 500;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal-overlay.open { display: flex; }
+
+.modal {
+    background: #fff;
+    border-radius: 12px;
+    padding: 32px;
+    width: 100%;
+    max-width: 480px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.modal h2 { font-size: 1.4rem; margin-bottom: 20px; color: #232D4B; }
+
+.modal label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 6px;
+    margin-top: 14px;
+    font-size: 0.95rem;
+}
+
+.modal input:not([type="file"]), .modal select, .modal textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 0.95rem;
+}
+
+.modal input[type="file"] { font-family: inherit; font-size: 0.95rem; }
+
+.modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 24px;
+}
+
+.cancel-btn {
+    background: #f0f0f0;
+    color: #232D4B;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: inherit;
+    font-weight: bold;
+}
+
+.cancel-btn:hover { background: #e0e0e0; }
+
+/*** Calendar ***/
+.calendar-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+}
+
+.calendar-controls button {
+    border: none;
+    background: #232D4B;
+    color: white;
+    padding: 7px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.calendar-nav-btn {
+    background: #232D4B;
+    color: white;
+    padding: 9px 14px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 0.9rem;
+}
+
+.rsvp-calendar-card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 24px 32px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+}
+
+.rsvp-calendar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+}
+
+.rsvp-calendar-header h2 {
+    font-size: 1.15rem;
+    color: #232D4B;
+}
+
+.weekly-calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 10px;
+}
+
+.weekly-calendar-day {
+    background: #f7f7f7;
+    border: 1px solid #eee;
+    border-radius: 10px;
+    padding: 10px;
+    min-height: 130px;
+}
+
+.weekly-day-header {
+    border-bottom: 1px solid #e5e5e5;
+    padding-bottom: 8px;
+    margin-bottom: 8px;
+}
+
+.weekly-day-name {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: bold;
+    color: #232D4B;
+}
+
+.weekly-day-date {
+    display: block;
+    font-size: 0.75rem;
+    color: #888;
+    margin-top: 2px;
+}
+
+.weekly-event-pill {
+    display: block;
+    background: #fff;
+    border-left: 4px solid #E57200;
+    border-radius: 6px;
+    padding: 7px;
+    margin-bottom: 7px;
+    text-decoration: none;
+    color: #232D4B;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+}
+
+.weekly-event-pill strong {
+    display: block;
+    font-size: 0.78rem;
+    margin-bottom: 3px;
+}
+
+.weekly-event-pill span {
+    font-size: 0.72rem;
+    color: #666;
+}
+
+.weekly-no-events {
+    font-size: 0.75rem;
+    color: #aaa;
+    text-align: center;
+    margin-top: 22px;
+}
+
+@media (max-width: 800px) {
+    .weekly-calendar-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+</style>
+</head>
+<body>
+
+{% include 'main/navbar.html' %}
+
+<div class="ads-outer">
+<div class="ad-col ad-col-left">
+    {% if active_ads|length >= 1 %}
+    <a href="{% url 'club_detail' active_ads.0.club.slug %}">
+        <img src="{{ active_ads.0.ad_image.url }}" alt="{{ active_ads.0.club.name }}">
+    </a>
+    {% endif %}
+</div>
+<div class="page-content">
+
+    <!-- Profile header card -->
+    <div class="profile-card">
+        {% if profile_user.profile_picture %}
+        <img src="{{ profile_user.profile_picture.url }}" alt="Profile picture">
+        {% else %}
+        <img src="{% static 'defaultpfp.jpg' %}" alt="Profile picture">
+        {% endif %}
+
+        <div class="profile-card-info">
+            <h1>{{ profile_user.first_name }} {{ profile_user.last_name }}</h1>
+            <div class="username-handle">@{{ profile_user.username }}</div>
+            {% if profile_user.year or profile_user.school %}
+            <div class="year-school">
+                {% if profile_user.year and profile_user.school %}{{ profile_user.get_year_display }} &bull; {{ profile_user.get_school_display }}{% elif profile_user.year %}{{ profile_user.get_year_display }}{% else %}{{ profile_user.get_school_display }}{% endif %}
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="profile-card-actions">
+            <button class="contact-link" onclick="document.getElementById('contactModal').classList.add('open')">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 9v.906a2.25 2.25 0 0 1-1.183 1.981l-6.478 3.488M2.25 9v.906a2.25 2.25 0 0 0 1.183 1.981l6.478 3.488m8.839 2.51-4.66-2.51m0 0-1.023-.55a2.25 2.25 0 0 0-2.134 0l-1.022.55m0 0-4.661 2.51m16.5 1.615a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V8.844a2.25 2.25 0 0 1 1.183-1.981l7.5-4.039a2.25 2.25 0 0 1 2.134 0l7.5 4.039a2.25 2.25 0 0 1 1.183 1.98V19.5Z" />
+                </svg>
+                View Contact Info
+            </button>
+        </div>
+    </div>
+
+    <!-- About card -->
+    <div class="details-card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;padding-bottom:10px;border-bottom:1px solid #e8e8e8;">
+            <h2 style="margin:0;padding:0;border:none;">About</h2>
+            {% if is_own_profile %}
+            <div style="display:flex;gap:8px;">
+                <button class="btn-primary" style="font-size:0.82rem;padding:6px 14px;" onclick="document.getElementById('editProfileModal').classList.add('open')">Edit Profile</button>
+                <button class="cancel-btn" style="font-size:0.82rem;padding:6px 14px;" onclick="document.getElementById('settingsModal').classList.add('open')">Settings</button>
+            </div>
+            {% endif %}
+        </div>
+        {% if profile_user.birthday %}
+        <div class="detail-row">
+            <span class="detail-label">Birthday</span>
+            <span class="detail-value">{{ profile_user.birthday|date:"F j, Y" }}</span>
+        </div>
+        {% else %}
+        <p style="color:#888;font-size:0.95rem;">{% if is_own_profile %}No details yet. Edit your profile to add more info.{% else %}No profile details to show yet.{% endif %}</p>
+        {% endif %}
+    </div>
+
+    <!-- Weekly RSVP Calendar -->
+    {% if is_own_profile %}
+    <div class="rsvp-calendar-card">
+        <div class="rsvp-calendar-header">
+            <h2>My RSVP Week</h2>
+            <span style="font-size:0.85rem;color:#888;">Events you RSVP’d to</span>
+        </div>
+
+        <div class="calendar-controls">
+            <a class="calendar-nav-btn" href="?week={{ prev_week_offset }}">← Previous Week</a>
+
+            <strong>
+                {{ week_start|date:"M j" }} - {{ week_end|date:"M j, Y" }}
+            </strong>
+
+            <a class="calendar-nav-btn" href="?week={{ next_week_offset }}">Next Week →</a>
+        </div>
+    
+
+        <div class="weekly-calendar-grid">
+            {% for day in weekly_calendar %}
+            <div class="weekly-calendar-day">
+                <div class="weekly-day-header">
+                    <span class="weekly-day-name">{{ day.day_name }}</span>
+                    <span class="weekly-day-date">{{ day.month }} {{ day.day }}</span>
+                </div>
+
+                {% if day.events %}
+                    {% for event in day.events %}
+                    <a href="{% url 'event_detail' event.id %}" class="weekly-event-pill">
+                        <strong>{{ event.title }}</strong>
+                        <span>
+                            {% if event.start_time %}
+                                {{ event.start_time|time:"g:i A" }}
+                            {% else %}
+                                {{ event.time|time:"g:i A" }}
+                            {% endif %}
+                        </span>
+                    </a>
+                    {% endfor %}
+                {% else %}
+                    <p class="weekly-no-events">No events</p>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Clubs / Events / Saved tabs -->
+    <div class="tab-section">
+        <div class="tab-bar">
+            <button class="tab-btn active" onclick="switchTab('clubs', this)">Clubs</button>
+            <button class="tab-btn" onclick="switchTab('events', this)">Events</button>
+            {% if is_own_profile %}
+            <button class="tab-btn" onclick="switchTab('saved', this)">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width:15px;height:15px;display:inline;vertical-align:middle;margin-right:4px;margin-top:-2px;"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z" /></svg>Saved
+            </button>
+            {% endif %}
+        </div>
+
+        <div id="tab-clubs">
+            {% if memberships %}
+            <div class="cards-grid">
+                {% for membership in memberships %}
+                <a href="{% url 'club_detail' membership.club.slug %}" class="club-card" data-slug="{{ membership.club.slug }}">
+                    {% if user.is_authenticated %}
+                    <button class="save-btn {% if membership.club.slug in saved_slugs %}saved{% endif %}"
+                            title="{% if membership.club.slug in saved_slugs %}Unsave{% else %}Save{% endif %}"
+                            onclick="event.preventDefault(); event.stopPropagation(); toggleSave(this, '{{ membership.club.slug }}')">
+                        <svg class="icon-save" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0 1 11.186 0Z" /></svg>
+                        <svg class="icon-unsave" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m3 3 1.664 1.664M21 21l-1.5-1.5m-5.485-1.242L12 17.25 4.5 21V8.742m.164-4.078a2.15 2.15 0 0 1 1.743-1.342 48.507 48.507 0 0 1 11.186 0c1.1.128 1.907 1.077 1.907 2.185V19.5M4.664 4.664 19.5 19.5" /></svg>
+                    </button>
+                    {% endif %}
+                    <div class="club-card-banner">
+                        {% if membership.club.image %}
+                        <img src="{{ membership.club.image.url }}" alt="{{ membership.club.name }} banner">
+                        {% else %}
+                        <img src="{% static 'defaultclubimage.jpg' %}" alt="Default banner">
+                        {% endif %}
+                    </div>
+                    <div class="club-card-pfp-wrap">
+                        <img src="{% if membership.club.profile_picture %}{{ membership.club.profile_picture.url }}{% else %}{% static 'defaultclubpfp.png' %}{% endif %}" alt="{{ membership.club.name }} logo" class="club-card-pfp">
+                    </div>
+                    <div class="club-card-body">
+                        <h3>{{ membership.club.name }}</h3>
+                        <p>{{ membership.club.description|default:"No description available."|truncatewords:20 }}</p>
+                        <div class="club-card-footer">
+                            <span class="club-role">{{ membership.get_role_display }}</span>
+                            <span class="view-club-link">View Club &rarr;</span>
+                        </div>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p style="color:#888;text-align:center;padding:24px 0;">{% if is_own_profile %}You haven't joined any clubs yet. <a href="{% url 'get_involved' %}" style="color:#E57200;font-weight:bold;">Get Involved!</a>{% else %}No clubs yet.{% endif %}</p>
+            {% endif %}
+        </div>
+
+        <div id="tab-events" style="display:none;">
+            {% if rsvped_events %}
+            <div class="cards-grid">
+                {% for event in rsvped_events %}
+                <a href="{% url 'event_detail' event.id %}" class="event-card">
+                    <div class="event-card-banner">
+                        {% if event.image %}
+                        <img src="{{ event.image.url }}" alt="{{ event.title }}">
+                        {% else %}
+                        <img src="{% static 'defaultclubimage.jpg' %}" alt="Default event image">
+                        {% endif %}
+                        {% if event.category %}
+                        <span class="event-category">{{ event.get_category_display }}</span>
+                        {% endif %}
+                    </div>
+                    <div class="event-card-body">
+                        <div class="event-meta">{{ event.date|date:"F j, Y" }} · {{ event.location }}</div>
+                        <h3>{{ event.title }}</h3>
+                        <p>{{ event.description|default:"No description available." }}</p>
+                        <div class="event-card-footer">
+                            <span class="view-event-link">View Event &rarr;</span>
+                        </div>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p style="color:#888;text-align:center;padding:24px 0;">{% if is_own_profile %}No RSVPs yet. Check out your clubs' events!{% else %}No events yet.{% endif %}</p>
+            {% endif %}
+        </div>
+
+        {% if is_own_profile %}
+        <div id="tab-saved" style="display:none;">
+            {% if saved_clubs %}
+            <div class="cards-grid" id="saved-clubs-grid">
+                {% for club in saved_clubs %}
+                <a href="{% url 'club_detail' club.slug %}" class="club-card" data-slug="{{ club.slug }}">
+                    <button class="save-btn saved"
+                            title="Unsave"
+                            onclick="event.preventDefault(); event.stopPropagation(); toggleSave(this, '{{ club.slug }}');">
+                        <svg class="icon-save" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0 1 11.186 0Z" /></svg>
+                        <svg class="icon-unsave" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m3 3 1.664 1.664M21 21l-1.5-1.5m-5.485-1.242L12 17.25 4.5 21V8.742m.164-4.078a2.15 2.15 0 0 1 1.743-1.342 48.507 48.507 0 0 1 11.186 0c1.1.128 1.907 1.077 1.907 2.185V19.5M4.664 4.664 19.5 19.5" /></svg>
+                    </button>
+                    <div class="club-card-banner">
+                        {% if club.image %}
+                        <img src="{{ club.image.url }}" alt="{{ club.name }} banner">
+                        {% else %}
+                        <img src="{% static 'defaultclubimage.jpg' %}" alt="Default banner">
+                        {% endif %}
+                    </div>
+                    <div class="club-card-pfp-wrap">
+                        <img src="{% if club.profile_picture %}{{ club.profile_picture.url }}{% else %}{% static 'defaultclubpfp.png' %}{% endif %}" alt="{{ club.name }} logo" class="club-card-pfp">
+                    </div>
+                    <div class="club-card-body">
+                        <h3>{{ club.name }}</h3>
+                        <p>{{ club.description|default:"No description available."|truncatewords:20 }}</p>
+                        <div class="club-card-footer">
+                            <span class="view-club-link">View Club &rarr;</span>
+                        </div>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="cards-grid" id="saved-clubs-grid" style="display:none;"></div>
+            <p id="saved-empty-state" style="color:#888;text-align:center;padding:24px 0;">No saved clubs yet. Browse <a href="{% url 'get_involved' %}" style="color:#E57200;font-weight:bold;">clubs</a> and save ones you're interested in!</p>
+            {% endif %}
+        </div>
+
+        <!-- Hidden card templates for membership clubs (for dynamic Saved tab insertion) -->
+        <div id="saved-card-templates" style="display:none;">
+            {% for membership in memberships %}
+            <a href="{% url 'club_detail' membership.club.slug %}" class="club-card" data-slug="{{ membership.club.slug }}">
+                <button class="save-btn saved" title="Unsave"
+                        onclick="event.preventDefault(); event.stopPropagation(); toggleSave(this, '{{ membership.club.slug }}');">
+                    <svg class="icon-save" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0 1 11.186 0Z" /></svg>
+                    <svg class="icon-unsave" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m3 3 1.664 1.664M21 21l-1.5-1.5m-5.485-1.242L12 17.25 4.5 21V8.742m.164-4.078a2.15 2.15 0 0 1 1.743-1.342 48.507 48.507 0 0 1 11.186 0c1.1.128 1.907 1.077 1.907 2.185V19.5M4.664 4.664 19.5 19.5" /></svg>
+                </button>
+                <div class="club-card-banner">
+                    {% if membership.club.image %}<img src="{{ membership.club.image.url }}" alt="{{ membership.club.name }} banner">
+                    {% else %}<img src="{% static 'defaultclubimage.jpg' %}" alt="Default banner">{% endif %}
+                </div>
+                <div class="club-card-pfp-wrap">
+                    <img src="{% if membership.club.profile_picture %}{{ membership.club.profile_picture.url }}{% else %}{% static 'defaultclubpfp.png' %}{% endif %}" alt="{{ membership.club.name }} logo" class="club-card-pfp">
+                </div>
+                <div class="club-card-body">
+                    <h3>{{ membership.club.name }}</h3>
+                    <p>{{ membership.club.description|default:"No description available."|truncatewords:20 }}</p>
+                    <div class="club-card-footer"><span class="view-club-link">View Club &rarr;</span></div>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+
+</div>
+<div class="ad-col ad-col-right">
+    {% if active_ads|length >= 2 %}
+    <a href="{% url 'club_detail' active_ads.1.club.slug %}">
+        <img src="{{ active_ads.1.ad_image.url }}" alt="{{ active_ads.1.club.name }}">
+    </a>
+    {% endif %}
+</div>
+</div>
+
+<!-- Contact Info Modal -->
+<div class="modal-overlay" id="contactModal">
+    <div class="modal">
+        <h2>Contact Info</h2>
+        <div style="display:flex;align-items:center;gap:10px;padding:12px 0;font-size:0.95rem;">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width:20px;height:20px;flex-shrink:0;color:#232D4B;">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 9v.906a2.25 2.25 0 0 1-1.183 1.981l-6.478 3.488M2.25 9v.906a2.25 2.25 0 0 0 1.183 1.981l6.478 3.488m8.839 2.51-4.66-2.51m0 0-1.023-.55a2.25 2.25 0 0 0-2.134 0l-1.022.55m0 0-4.661 2.51m16.5 1.615a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V8.844a2.25 2.25 0 0 1 1.183-1.981l7.5-4.039a2.25 2.25 0 0 1 2.134 0l7.5 4.039a2.25 2.25 0 0 1 1.183 1.98V19.5Z" />
+            </svg>
+            <span style="color:#444;">{{ profile_user.email }}</span>
+        </div>
+        <div class="modal-footer">
+            <button class="cancel-btn" onclick="document.getElementById('contactModal').classList.remove('open')">Close</button>
+        </div>
+    </div>
+</div>
+
+{% if is_own_profile %}
+<!-- Edit Profile Modal -->
+<div class="modal-overlay" id="editProfileModal">
+    <div class="modal">
+        <h2 id="editProfileTitle">{% if show_profile_setup %}Create Your Profile{% else %}Edit Profile{% endif %}</h2>
+        <form method="post" enctype="multipart/form-data" action="{% url 'create_profile' %}">
+            {% csrf_token %}
+            <label for="profile_picture">Profile Picture</label>
+            <input type="file" name="profile_picture" id="profile_picture" accept="image/*">
+
+            <label for="birthday">Birthday</label>
+            <input type="date" name="birthday" id="birthday" value="{{ profile_user.birthday|date:'Y-m-d'|default:'' }}" max="{{ today|date:'Y-m-d' }}">
+
+            <label for="year">Year</label>
+            <select name="year" id="year">
+                <option value="">Select year</option>
+                <option value="1" {% if profile_user.year == "1" %}selected{% endif %}>1st Year</option>
+                <option value="2" {% if profile_user.year == "2" %}selected{% endif %}>2nd Year</option>
+                <option value="3" {% if profile_user.year == "3" %}selected{% endif %}>3rd Year</option>
+                <option value="4" {% if profile_user.year == "4" %}selected{% endif %}>4th Year</option>
+            </select>
+
+            <label for="school">School</label>
+            <select name="school" id="school">
+                <option value="">Select school</option>
+                <option value="engineering" {% if profile_user.school == "engineering" %}selected{% endif %}>School of Engineering and Applied Science</option>
+                <option value="cas" {% if profile_user.school == "cas" %}selected{% endif %}>College of Arts and Sciences</option>
+                <option value="commerce" {% if profile_user.school == "commerce" %}selected{% endif %}>McIntire School of Commerce</option>
+                <option value="architecture" {% if profile_user.school == "architecture" %}selected{% endif %}>School of Architecture</option>
+                <option value="education" {% if profile_user.school == "education" %}selected{% endif %}>School of Education and Human Development</option>
+                <option value="nursing" {% if profile_user.school == "nursing" %}selected{% endif %}>School of Nursing</option>
+                <option value="batten" {% if profile_user.school == "batten" %}selected{% endif %}>Batten School of Leadership and Public Policy</option>
+            </select>
+
+            <div class="modal-footer">
+                <button type="button" class="cancel-btn" onclick="document.getElementById('editProfileModal').classList.remove('open')">Cancel</button>
+                <button type="submit" class="btn-primary">Save</button>
+            </div>
+        </form>
+    </div>
+</div>
+<!-- Settings Modal -->
+<div class="modal-overlay" id="settingsModal">
+    <div class="modal">
+        <h2>Settings</h2>
+        <div style="border:1px solid #f0e0e0;border-radius:8px;padding:20px;margin-top:8px;">
+            <div style="font-weight:bold;color:#232D4B;margin-bottom:4px;">Delete Account</div>
+            <div style="font-size:0.9rem;color:#666;margin-bottom:14px;">Permanently delete your account and all associated data. This cannot be undone.</div>
+            <button class="btn-primary" style="background:#c0392b;" onclick="document.getElementById('settingsModal').classList.remove('open'); document.getElementById('deleteAccountModal').classList.add('open')">Delete Account</button>
+        </div>
+        <div class="modal-footer">
+            <button class="cancel-btn" onclick="document.getElementById('settingsModal').classList.remove('open')">Close</button>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Account Confirmation Modal -->
+<div class="modal-overlay" id="deleteAccountModal">
+    <div class="modal">
+        <h2>Confirm Account Deletion</h2>
+        {% if has_usable_password %}
+        <p style="color:#666;font-size:0.95rem;margin-bottom:20px;">Enter your password to permanently delete your account. This action cannot be undone.</p>
+        <form method="post" action="{% url 'delete_account' %}" id="deleteAccountForm">
+            {% csrf_token %}
+            <label for="delete_password">Password</label>
+            <input type="password" name="password" id="delete_password" placeholder="Enter your password" required>
+            <div id="delete-error" style="color:#c0392b;font-size:0.85rem;margin-top:8px;display:none;"></div>
+            <div class="modal-footer">
+                <button type="button" class="cancel-btn" onclick="document.getElementById('deleteAccountModal').classList.remove('open'); document.getElementById('settingsModal').classList.add('open')">Back</button>
+                <button type="submit" class="btn-primary" style="background:#c0392b;">Delete My Account</button>
+            </div>
+        </form>
+        {% else %}
+        <p style="color:#666;font-size:0.95rem;margin-bottom:20px;">Enter your email address to permanently delete your account. This action cannot be undone.</p>
+        <form method="post" action="{% url 'delete_account' %}" id="deleteAccountForm">
+            {% csrf_token %}
+            <label for="delete_email">Email Address</label>
+            <input type="email" name="email" id="delete_email" placeholder="Enter your email address" required>
+            <div id="delete-error" style="color:#c0392b;font-size:0.85rem;margin-top:8px;display:none;"></div>
+            <div class="modal-footer">
+                <button type="button" class="cancel-btn" onclick="document.getElementById('deleteAccountModal').classList.remove('open'); document.getElementById('settingsModal').classList.add('open')">Back</button>
+                <button type="submit" class="btn-primary" style="background:#c0392b;">Delete My Account</button>
+            </div>
+        </form>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+
+<script>
+function switchTab(name, btn) {
+    document.querySelectorAll('[id^="tab-"]').forEach(el => el.style.display = 'none');
+    document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+    document.getElementById('tab-' + name).style.display = 'block';
+    btn.classList.add('active');
+}
+
+function toggleNav() {
+    document.getElementById('navIcon').classList.toggle('open');
+}
+
+document.addEventListener('click', function(e) {
+    const nav = document.getElementById('navIcon');
+    if (!nav.contains(e.target)) nav.classList.remove('open');
+});
+
+// Override toggleSave for profile page cross-tab sync
+function toggleSave(btn, slug) {
+    fetch('/clubs/' + slug + '/save/', {
+        method: 'POST',
+        headers: { 'X-CSRFToken': getCsrf() },
+    })
+    .then(r => r.json())
+    .then(data => {
+        // Update all save buttons with this slug across both tabs
+        document.querySelectorAll('.club-card[data-slug="' + slug + '"] .save-btn').forEach(b => {
+            b.classList.toggle('saved', data.saved);
+            b.title = data.saved ? 'Unsave' : 'Save';
+        });
+
+        const grid = document.getElementById('saved-clubs-grid');
+        const emptyState = document.getElementById('saved-empty-state');
+        if (!grid) return;
+
+        if (data.saved) {
+            // Clone the pre-rendered template card and add to Saved tab
+            const template = document.querySelector('#saved-card-templates [data-slug="' + slug + '"]');
+            if (template && !grid.querySelector('[data-slug="' + slug + '"]')) {
+                grid.appendChild(template.cloneNode(true));
+                grid.style.display = '';
+                if (emptyState) emptyState.style.display = 'none';
+            }
+        } else {
+            // Remove card from Saved tab
+            const card = grid.querySelector('[data-slug="' + slug + '"]');
+            if (card) {
+                card.style.opacity = '0.4';
+                setTimeout(() => {
+                    card.remove();
+                    if (!grid.querySelector('.club-card')) {
+                        grid.style.display = 'none';
+                        if (emptyState) emptyState.style.display = '';
+                    }
+                }, 300);
+            }
+        }
+    });
+}
+
+{% if show_profile_setup %}
+document.getElementById('editProfileModal').classList.add('open');
+{% endif %}
+
+const _deleteError = new URLSearchParams(window.location.search).get('delete_error');
+if (_deleteError) {
+    document.getElementById('deleteAccountModal').classList.add('open');
+    const errDiv = document.getElementById('delete-error');
+    errDiv.textContent = _deleteError === 'password'
+        ? 'Incorrect password. Please try again.'
+        : 'Incorrect email. Please try again.';
+    errDiv.style.display = 'block';
+    history.replaceState(null, '', window.location.pathname);
+}
+</script>
+
+{% include 'main/chat_widget.html' %}
+</body>
+</html>
